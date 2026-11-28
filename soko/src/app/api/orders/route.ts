@@ -98,8 +98,9 @@ export async function POST(req: Request) {
   const userId = (session?.user as any)?.id;
   if (!userId) return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
 
-  const { productId, quantity, deliveryOption, note } = await req.json();
-  if (!productId || !quantity || quantity < 1) {
+  const { productId, quantity: rawQuantity, deliveryOption, note } = await req.json();
+  const quantity = Math.floor(Number(rawQuantity));
+  if (!productId || !Number.isFinite(quantity) || quantity < 1) {
     return NextResponse.json({ error: 'Product and quantity are required.' }, { status: 400 });
   }
 
@@ -121,31 +122,49 @@ export async function POST(req: Request) {
   const effectivePrice = getEffectivePrice(product.price, product.discountPercent);
   const totalPrice = effectivePrice * quantity;
 
-  const order = await prisma.order.create({
-    data: {
-      customerId: userId,
-      businessId: product.businessId,
-      totalPrice,
-      deliveryOption: deliveryOption || 'CUSTOMER_PICKUP',
-      note,
-      items: {
-        create: [
-          {
-            productId: product.id,
-            quantity,
-            price: effectivePrice,
-            costPrice: product.costPrice,
-          },
-        ],
-      },
-    },
-    include: { customer: { select: { name: true } } },
-  });
-
-  await prisma.product.update({
-    where: { id: product.id },
+  // Reserve the stock FIRST, in one atomic step. The database only lets this succeed
+  // while enough stock is left, so two buyers can never take the same last items.
+  const reserved = await prisma.product.updateMany({
+    where: { id: product.id, active: true, quantity: { gte: quantity } },
     data: { quantity: { decrement: quantity } },
   });
+  if (reserved.count === 0) {
+    return NextResponse.json(
+      { error: `"${product.name}" just ran out of stock, or there is not enough left. Please refresh and try again.` },
+      { status: 400 }
+    );
+  }
+
+  let order: any;
+  try {
+    order = await prisma.order.create({
+      data: {
+        customerId: userId,
+        businessId: product.businessId,
+        totalPrice,
+        deliveryOption: deliveryOption || 'CUSTOMER_PICKUP',
+        note,
+        items: {
+          create: [
+            {
+              productId: product.id,
+              quantity,
+              price: effectivePrice,
+              costPrice: product.costPrice,
+            },
+          ],
+        },
+      },
+      include: { customer: { select: { name: true } } },
+    });
+  } catch (err) {
+    // The order could not be saved, so give the reserved stock back.
+    console.error('Order creation failed, restoring stock:', err);
+    await prisma.product
+      .update({ where: { id: product.id }, data: { quantity: { increment: quantity } } })
+      .catch(() => {});
+    return NextResponse.json({ error: 'Could not place the order. Please try again.' }, { status: 500 });
+  }
 
   sendPushToUser(product.business.ownerId, {
     title: '🛍️ New order received!',

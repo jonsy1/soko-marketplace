@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { prisma } from '@/lib/prisma';
 
-const BASE = 'https://sokotz.com';
+const BASE = 'https://www.sokotz.com';
 
 // Sitemap inajengwa upya mara moja kwa saa, ili isizidishe matumizi ya database
 export const revalidate = 3600;

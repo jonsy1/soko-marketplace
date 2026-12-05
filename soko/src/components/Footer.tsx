@@ -1,27 +1,52 @@
+'use client';
+
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
 
-const SHOP_LINKS = [
-  { href: '/', label: 'Marketplace' },
-  { href: '/categories', label: 'Categories' },
-  { href: '/nearby', label: 'Shops Near You' },
-  { href: '/buyer-tools', label: 'Buyer Tools' },
-  { href: '/services', label: 'Huduma za Kampuni' },
-];
+const TEXT = {
+  en: {
+    tagline: 'Find any business, any product.',
+    shop: 'Shop',
+    sell: 'Sell',
+    help: 'Help',
+    marketplace: 'Marketplace',
+    categories: 'Categories',
+    nearby: 'Shops Near You',
+    buyerTools: 'Buyer Tools',
+    companyServices: 'Company Services',
+    openShop: 'Open a shop',
+    promote: 'Promote your products',
+    advertise: 'Advertise your company',
+    contact: 'Contact us',
+    about: 'About us',
+    terms: 'Terms of Service',
+    privacy: 'Privacy Policy',
+    madeIn: 'Made in Tanzania.',
+  },
+  sw: {
+    tagline: 'Pata biashara yoyote, bidhaa yoyote.',
+    shop: 'Nunua',
+    sell: 'Uza',
+    help: 'Msaada',
+    marketplace: 'Soko',
+    categories: 'Kategoria',
+    nearby: 'Maduka Karibu Nawe',
+    buyerTools: 'Zana za Mnunuzi',
+    companyServices: 'Huduma za Kampuni',
+    openShop: 'Fungua duka',
+    promote: 'Tangaza bidhaa zako',
+    advertise: 'Tangaza kampuni yako',
+    contact: 'Wasiliana nasi',
+    about: 'Kuhusu sisi',
+    terms: 'Masharti ya Huduma',
+    privacy: 'Sera ya Faragha',
+    madeIn: 'Imetengenezwa Tanzania.',
+  },
+};
 
-const SELL_LINKS = [
-  { href: '/register-business', label: 'Open a shop' },
-  { href: '/dashboard/business/billing', label: 'Promote your products' },
-  { href: '/services/new', label: 'Advertise your company' },
-];
+type LinkItem = { href: string; label: string };
 
-const HELP_LINKS = [
-  { href: '/contact', label: 'Contact us' },
-  { href: '/about', label: 'About us' },
-  { href: '/terms', label: 'Terms of Service' },
-  { href: '/privacy', label: 'Privacy Policy' },
-];
-
-function LinkColumn({ title, links }: { title: string; links: { href: string; label: string }[] }) {
+function LinkColumn({ title, links }: { title: string; links: LinkItem[] }) {
   return (
     <div>
       <h3 className="text-[11px] font-bold uppercase tracking-[0.2em] text-[#FFA366] mb-4">{title}</h3>
@@ -39,6 +64,30 @@ function LinkColumn({ title, links }: { title: string; links: { href: string; la
 }
 
 export default function Footer() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
+
+  const shopLinks: LinkItem[] = [
+    { href: '/', label: x.marketplace },
+    { href: '/categories', label: x.categories },
+    { href: '/nearby', label: x.nearby },
+    { href: '/buyer-tools', label: x.buyerTools },
+    { href: '/services', label: x.companyServices },
+  ];
+
+  const sellLinks: LinkItem[] = [
+    { href: '/register-business', label: x.openShop },
+    { href: '/dashboard/business/billing', label: x.promote },
+    { href: '/services/new', label: x.advertise },
+  ];
+
+  const helpLinks: LinkItem[] = [
+    { href: '/contact', label: x.contact },
+    { href: '/about', label: x.about },
+    { href: '/terms', label: x.terms },
+    { href: '/privacy', label: x.privacy },
+  ];
+
   return (
     <footer className="bg-[#1E40AF] text-white/85 text-sm mt-16 border-t-4 border-[#F97316]">
       <div className="max-w-6xl mx-auto px-4 pt-12 pb-28 md:pb-8">
@@ -48,9 +97,7 @@ export default function Footer() {
             <p className="font-display font-bold text-2xl text-white tracking-tight">
               SOKO<span className="text-[#F97316]">.</span>
             </p>
-            <p className="mt-3 text-white/85 leading-relaxed">
-              Find any business, any product.
-            </p>
+            <p className="mt-3 text-white/85 leading-relaxed">{x.tagline}</p>
             <Link
               href="https://www.instagram.com/sokotz.0"
               target="_blank"
@@ -68,13 +115,13 @@ export default function Footer() {
             </Link>
           </div>
 
-          <LinkColumn title="Shop" links={SHOP_LINKS} />
-          <LinkColumn title="Sell" links={SELL_LINKS} />
-          <LinkColumn title="Help" links={HELP_LINKS} />
+          <LinkColumn title={x.shop} links={shopLinks} />
+          <LinkColumn title={x.sell} links={sellLinks} />
+          <LinkColumn title={x.help} links={helpLinks} />
         </div>
 
         <div className="mt-10 pt-6 border-t border-white/20 text-center text-xs text-white/70">
-          © {new Date().getFullYear()} Soko. Made in Tanzania.
+          © {new Date().getFullYear()} Soko. {x.madeIn}
         </div>
       </div>
     </footer>

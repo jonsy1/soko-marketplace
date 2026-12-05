@@ -5,11 +5,63 @@ import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useCart } from '@/components/CartContext';
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
+
+const TEXT = {
+  en: {
+    redirecting: 'Redirecting...',
+    emptyTitle: 'Your cart is empty',
+    emptyBody: 'Add some products before checking out.',
+    continueShopping: 'Continue Shopping',
+    checkout: 'Checkout',
+    deliveryMethod: 'Delivery Method',
+    pickup: 'Pickup',
+    delivery: 'Delivery',
+    deliveryAddress: 'Delivery Address',
+    addressPlaceholder: 'Enter your full delivery address...',
+    orderNote: 'Order Note (Optional)',
+    notePlaceholder: 'Any special instructions...',
+    placeOrder: 'Place Order',
+    placingOrder: 'Placing Order...',
+    orderSummary: 'Order Summary',
+    subtotal: 'Subtotal',
+    total: 'Total',
+    backToCart: '← Back to Cart',
+    deliveryAddressNote: 'Delivery address',
+    failedOrder: 'Failed to place order',
+    wentWrong: 'Something went wrong. Please try again.',
+  },
+  sw: {
+    redirecting: 'Inakuelekeza...',
+    emptyTitle: 'Kapu lako ni tupu',
+    emptyBody: 'Weka bidhaa kwenye kapu kabla ya kulipia.',
+    continueShopping: 'Endelea Kununua',
+    checkout: 'Kamilisha Oda',
+    deliveryMethod: 'Njia ya Kupokea',
+    pickup: 'Kuchukua mwenyewe',
+    delivery: 'Kuletewa',
+    deliveryAddress: 'Anwani ya Kuletewa',
+    addressPlaceholder: 'Andika anwani yako kamili ya kuletewa...',
+    orderNote: 'Maelezo ya Oda (Si lazima)',
+    notePlaceholder: 'Maelekezo yoyote maalum...',
+    placeOrder: 'Weka Oda',
+    placingOrder: 'Inaweka Oda...',
+    orderSummary: 'Muhtasari wa Oda',
+    subtotal: 'Jumla ndogo',
+    total: 'Jumla',
+    backToCart: '← Rudi kwenye Kapu',
+    deliveryAddressNote: 'Anwani ya kuletewa',
+    failedOrder: 'Imeshindwa kuweka oda',
+    wentWrong: 'Kuna tatizo. Tafadhali jaribu tena.',
+  },
+};
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { data: session } = useSession();
   const { items, clearCart } = useCart();
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [loading, setLoading] = useState(false);
   const [deliveryMethod, setDeliveryMethod] = useState('CUSTOMER_PICKUP');
   const [address, setAddress] = useState('');
@@ -65,31 +117,31 @@ export default function CheckoutPage() {
         }
 
         if (!res.ok) {
-          throw new Error(data.error || 'Failed to place order');
+          throw new Error(data.error || x.failedOrder);
         }
       }
 
       clearCart();
       router.push('/orders');
     } catch (err: any) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(err.message || x.wentWrong);
     } finally {
       setLoading(false);
     }
   };
 
   if (!session) {
-    return <div className="max-w-6xl mx-auto px-4 py-20 text-center text-night/60">Redirecting...</div>;
+    return <div className="max-w-6xl mx-auto px-4 py-20 text-center text-night/60">{x.redirecting}</div>;
   }
 
   if (items.length === 0) {
     return (
       <div className="max-w-6xl mx-auto px-4 py-20 text-center">
         <div className="text-5xl mb-4">🛒</div>
-        <h1 className="text-2xl font-bold text-night">Your cart is empty</h1>
-        <p className="text-night/50 mt-2">Add some products before checking out.</p>
+        <h1 className="text-2xl font-bold text-night">{x.emptyTitle}</h1>
+        <p className="text-night/50 mt-2">{x.emptyBody}</p>
         <Link href="/" className="inline-block mt-6 px-6 py-3 bg-night text-white rounded-xl hover:bg-market-500 transition">
-          Continue Shopping
+          {x.continueShopping}
         </Link>
       </div>
     );
@@ -97,12 +149,12 @@ export default function CheckoutPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 pb-24 md:pb-8">
-      <h1 className="text-2xl font-bold text-night mb-6">Checkout</h1>
+      <h1 className="text-2xl font-bold text-night mb-6">{x.checkout}</h1>
 
       <div className="grid md:grid-cols-2 gap-8">
         <div>
           <div className="mb-6">
-            <label className="block text-sm font-medium text-night/60 mb-2">Delivery Method</label>
+            <label className="block text-sm font-medium text-night/60 mb-2">{x.deliveryMethod}</label>
             <div className="grid grid-cols-2 gap-3">
               <button
                 onClick={() => setDeliveryMethod('CUSTOMER_PICKUP')}
@@ -113,7 +165,7 @@ export default function CheckoutPage() {
                 }`}
               >
                 <span className="text-2xl block">📦</span>
-                <span className="text-sm font-medium">Pickup</span>
+                <span className="text-sm font-medium">{x.pickup}</span>
               </button>
               <button
                 onClick={() => setDeliveryMethod('SELLER_DELIVERY')}
@@ -124,18 +176,18 @@ export default function CheckoutPage() {
                 }`}
               >
                 <span className="text-2xl block">🚚</span>
-                <span className="text-sm font-medium">Delivery</span>
+                <span className="text-sm font-medium">{x.delivery}</span>
               </button>
             </div>
           </div>
 
           {deliveryMethod === 'SELLER_DELIVERY' && (
             <div className="mb-6">
-              <label className="block text-sm font-medium text-night/60 mb-1">Delivery Address</label>
+              <label className="block text-sm font-medium text-night/60 mb-1">{x.deliveryAddress}</label>
               <textarea
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                placeholder="Enter your full delivery address..."
+                placeholder={x.addressPlaceholder}
                 className="w-full rounded-xl px-4 py-3 border border-night/15 focus:border-market-500 focus:ring-1 focus:ring-market-500 outline-none transition resize-none"
                 rows={3}
                 required
@@ -144,12 +196,12 @@ export default function CheckoutPage() {
           )}
 
           <div className="mb-6">
-            <label className="block text-sm font-medium text-night/60 mb-1">Order Note (Optional)</label>
+            <label className="block text-sm font-medium text-night/60 mb-1">{x.orderNote}</label>
             <input
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}
-              placeholder="Any special instructions..."
+              placeholder={x.notePlaceholder}
               className="w-full rounded-xl px-4 py-3 border border-night/15 focus:border-market-500 focus:ring-1 focus:ring-market-500 outline-none transition"
             />
           </div>
@@ -165,12 +217,12 @@ export default function CheckoutPage() {
             disabled={loading || (deliveryMethod === 'SELLER_DELIVERY' && !address.trim())}
             className="w-full py-3 bg-night text-white rounded-xl font-semibold hover:bg-market-500 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            {loading ? 'Placing Order...' : 'Place Order'}
+            {loading ? x.placingOrder : x.placeOrder}
           </button>
         </div>
 
         <div className="bg-market-50 rounded-2xl p-6 h-fit">
-          <h2 className="font-semibold text-night mb-4">Order Summary</h2>
+          <h2 className="font-semibold text-night mb-4">{x.orderSummary}</h2>
 
           <div className="space-y-3">
             {items.map((item) => (
@@ -186,16 +238,16 @@ export default function CheckoutPage() {
           </div>
 
           <div className="border-t border-night/10 mt-4 pt-4">
-            <div className="flex justify-between"><span className="text-night/60">Subtotal</span><span className="font-semibold">TZS {Number(total).toLocaleString()}</span></div>
-            <div className="flex justify-between mt-1"><span className="text-night/60">Delivery</span><span className="text-night/60">TZS 0</span></div>
+            <div className="flex justify-between"><span className="text-night/60">{x.subtotal}</span><span className="font-semibold">TZS {Number(total).toLocaleString()}</span></div>
+            <div className="flex justify-between mt-1"><span className="text-night/60">{x.delivery}</span><span className="text-night/60">TZS 0</span></div>
             <div className="flex justify-between mt-3 pt-3 border-t border-night/10">
-              <span className="font-bold text-night">Total</span>
+              <span className="font-bold text-night">{x.total}</span>
               <span className="font-bold text-night text-lg">TZS {Number(total).toLocaleString()}</span>
             </div>
           </div>
 
           <Link href="/cart" className="block text-center text-sm text-night/40 hover:text-night/60 transition mt-4">
-            ← Back to Cart
+            {x.backToCart}
           </Link>
         </div>
       </div>

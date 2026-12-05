@@ -6,15 +6,35 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { ProductGridSkeleton } from '@/components/Skeleton';
 import { FEATURED_MARKETPLACE_ENABLED } from '@/lib/featureFlags';
+import { useTranslation } from '@/components/LanguageProvider';
 
 const ProductCard = dynamic(() => import('@/components/ProductCard'), {
   loading: () => <div className="skeleton h-64 rounded-card" />,
   ssr: false,
 });
 
+const TEXT = {
+  en: {
+    featuredIn: 'Featured in',
+    noProductsIn: 'No products in',
+    yet: 'yet',
+    checkBack: 'Check back soon, or explore another category.',
+    productsIn: 'products in',
+  },
+  sw: {
+    featuredIn: 'Zilizotangazwa katika',
+    noProductsIn: 'Hakuna bidhaa katika',
+    yet: 'bado',
+    checkBack: 'Rudi baadaye, au tazama kategoria nyingine.',
+    productsIn: 'bidhaa katika',
+  },
+};
+
 export default function CategoryPage() {
   const params = useParams<{ slug: string }>();
   const slug = params.slug;
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
 
   const [category, setCategory] = useState<any | null>(null);
   const [activeSlug, setActiveSlug] = useState(slug);
@@ -103,10 +123,10 @@ export default function CategoryPage() {
         </div>
       )}
 
-      {/* Featured/promoted section — only renders once the promotion system is live */}
+      {/* Featured/promoted section: only renders once the promotion system is live */}
       {FEATURED_MARKETPLACE_ENABLED && featuredProducts.length > 0 && (
         <section className="mb-8">
-          <h2 className="text-lg font-semibold text-night mb-3">Featured in {displayName}</h2>
+          <h2 className="text-lg font-semibold text-night mb-3">{x.featuredIn} {displayName}</h2>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
             {featuredProducts.map((p) => (
               <ProductCard key={p.id} product={p} />
@@ -121,12 +141,12 @@ export default function CategoryPage() {
       ) : products.length === 0 ? (
         <div className="text-center py-20">
           <div className="text-5xl mb-4">🔍</div>
-          <p className="font-semibold text-night/70 text-lg">No products in {displayName} yet</p>
-          <p className="text-sm text-night/50 mt-1">Check back soon, or explore another category.</p>
+          <p className="font-semibold text-night/70 text-lg">{x.noProductsIn} {displayName} {x.yet}</p>
+          <p className="text-sm text-night/50 mt-1">{x.checkBack}</p>
         </div>
       ) : (
         <>
-          <p className="text-sm text-night/50 mb-4">{products.length} products in {displayName}</p>
+          <p className="text-sm text-night/50 mb-4">{products.length} {x.productsIn} {displayName}</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
             {products.map((p) => (
               <ProductCard key={p.id} product={p} />

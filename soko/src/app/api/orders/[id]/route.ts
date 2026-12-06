@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { sendPushToUser } from '@/lib/push';
-import { sendEmail, orderStatusEmailForCustomer, orderCancelledEmailForSeller } from '@/lib/email';
+import { sendEmail, orderStatusEmailForCustomer } from '@/lib/email';
 
 const VALID_NEXT_STATUS: Record<string, string[]> = {
   NEW: ['CONFIRMED', 'CANCELLED'],
@@ -12,6 +12,14 @@ const VALID_NEXT_STATUS: Record<string, string[]> = {
   DELIVERED: [],
   CANCELLED: [],
 };
+
+function escapeHtml(s: string) {
+  return s
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 export async function GET(_req: Request, { params }: { params: { id: string } }) {
   const session = await auth();
@@ -180,13 +188,30 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     sendEmail(order.customer.email, subject, html).catch(() => {});
   }
 
-  // Email the seller when the customer cancels their own order.
-  if (status === 'CANCELLED' && isCustomer && !isSeller && order.business.owner?.email) {
-    const { subject, html } = orderCancelledEmailForSeller({
-      orderNumber: order.orderNumber,
-      customerName: order.customer.name,
-    });
-    sendEmail(order.business.owner.email, subject, html).catch(() => {});
+  // When the customer cancels their own order, tell the seller WHY: by email
+  // and by push notification.
+  if (status === 'CANCELLED' && isCustomer && !isSeller) {
+    const orderRef = `#SK-${order.orderNumber.toString().padStart(5, '0')}`;
+    const reasonText = String(cancellationReason || '').slice(0, 300);
+
+    if (order.business.owner?.email) {
+      const subject = `Order ${orderRef} was cancelled`;
+      const html = `
+        <div style="font-family: sans-serif; max-width: 480px;">
+          <h2>Order cancelled</h2>
+          <p><strong>${escapeHtml(order.customer.name || 'A customer')}</strong> cancelled order <strong>${orderRef}</strong>.</p>
+          <p><strong>Reason:</strong> ${escapeHtml(reasonText)}</p>
+          <p>The stock for this order has been returned to your products automatically.</p>
+        </div>
+      `;
+      sendEmail(order.business.owner.email, subject, html).catch(() => {});
+    }
+
+    sendPushToUser(order.business.ownerId, {
+      title: `❌ Order ${orderRef} cancelled`,
+      body: `Reason: ${reasonText}`,
+      url: '/dashboard/business/orders',
+    }).catch(() => {});
   }
 
   return NextResponse.json(updated);

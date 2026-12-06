@@ -66,6 +66,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     include: {
       business: { include: { owner: { select: { email: true } } } },
       customer: { select: { name: true, email: true } },
+      items: { select: { productId: true, quantity: true } },
     },
   });
   if (!order) return NextResponse.json({ error: 'Order not found.' }, { status: 404 });
@@ -126,7 +127,39 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     return NextResponse.json({ error: 'Nothing to update.' }, { status: 400 });
   }
 
-  const updated = await prisma.order.update({ where: { id: params.id }, data });
+  let updated: any;
+
+  if (status === 'CANCELLED') {
+    // Cancel and give the stock back in ONE transaction. The status change only
+    // succeeds if the order is not already cancelled, so stock can never be
+    // returned twice, even if two requests arrive at the same time.
+    try {
+      updated = await prisma.$transaction(async (tx) => {
+        const changed = await tx.order.updateMany({
+          where: { id: params.id, status: { not: 'CANCELLED' } },
+          data,
+        });
+        if (changed.count === 0) {
+          throw new Error('ALREADY_CANCELLED');
+        }
+        for (const item of order.items) {
+          await tx.product.update({
+            where: { id: item.productId },
+            data: { quantity: { increment: item.quantity } },
+          });
+        }
+        return tx.order.findUnique({ where: { id: params.id } });
+      });
+    } catch (err: any) {
+      if (err?.message === 'ALREADY_CANCELLED') {
+        return NextResponse.json({ error: 'This order is already cancelled.' }, { status: 400 });
+      }
+      console.error('Cancel order failed:', err);
+      return NextResponse.json({ error: 'Could not cancel the order. Please try again.' }, { status: 500 });
+    }
+  } else {
+    updated = await prisma.order.update({ where: { id: params.id }, data });
+  }
 
   if (status === 'CONFIRMED') {
     sendPushToUser(order.customerId, {

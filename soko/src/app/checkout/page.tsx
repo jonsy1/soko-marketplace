@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import { useCart } from '@/components/CartContext';
@@ -27,9 +27,11 @@ const TEXT = {
     subtotal: 'Subtotal',
     total: 'Total',
     backToCart: '← Back to Cart',
-    deliveryAddressNote: 'Delivery address',
     failedOrder: 'Failed to place order',
     wentWrong: 'Something went wrong. Please try again.',
+    orderedOk: 'Already ordered',
+    failedFor: 'Could not order',
+    remaining: 'The items that failed are still in your cart. Fix the issue and try again.',
   },
   sw: {
     redirecting: 'Inakuelekeza...',
@@ -50,16 +52,18 @@ const TEXT = {
     subtotal: 'Jumla ndogo',
     total: 'Jumla',
     backToCart: '← Rudi kwenye Kapu',
-    deliveryAddressNote: 'Anwani ya kuletewa',
     failedOrder: 'Imeshindwa kuweka oda',
     wentWrong: 'Kuna tatizo. Tafadhali jaribu tena.',
+    orderedOk: 'Zilizowekwa oda tayari',
+    failedFor: 'Imeshindwa kuweka oda ya',
+    remaining: 'Bidhaa zilizoshindwa bado ziko kwenye kapu lako. Rekebisha tatizo kisha jaribu tena.',
   },
 };
 
 export default function CheckoutPage() {
   const router = useRouter();
   const { data: session } = useSession();
-  const { items, clearCart } = useCart();
+  const { items, clearCart, removeItem } = useCart();
   const { lang } = useTranslation();
   const x = TEXT[lang];
   const [loading, setLoading] = useState(false);
@@ -67,6 +71,8 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState('');
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const finishedRef = useRef(false);
 
   useEffect(() => {
     if (!session) {
@@ -75,7 +81,7 @@ export default function CheckoutPage() {
   }, [session, router]);
 
   useEffect(() => {
-    if (items.length === 0 && session) {
+    if (items.length === 0 && session && !finishedRef.current) {
       router.push('/');
     }
   }, [items, session, router]);
@@ -86,6 +92,9 @@ export default function CheckoutPage() {
     if (items.length === 0) return;
     setLoading(true);
     setError('');
+    setInfo('');
+
+    const placed: string[] = [];
 
     try {
       for (const item of items) {
@@ -94,37 +103,51 @@ export default function CheckoutPage() {
             ? `${note ? note + ' - ' : ''}Delivery address: ${address.trim()}`
             : note || '';
 
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            productId: item.productId,
-            quantity: item.quantity,
-            deliveryOption: deliveryMethod,
-            note: finalNote,
-          }),
-        });
+        let res: Response;
+        try {
+          res = await fetch('/api/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              productId: item.productId,
+              quantity: item.quantity,
+              deliveryOption: deliveryMethod,
+              note: finalNote,
+            }),
+          });
+        } catch {
+          if (placed.length > 0) setInfo(`${x.orderedOk}: ${placed.join(', ')}. ${x.remaining}`);
+          setError(`${x.failedFor} "${item.name}": ${x.wentWrong}`);
+          return;
+        }
 
-        // Read the response body exactly once, as text, then try to parse
-        // it as JSON. This avoids the "body stream already read" error that
-        // happens when calling res.json() and res.text() on the same response.
+        // Read the body once, as text, then try to parse it as JSON.
         const rawBody = await res.text();
         let data: any = {};
         try {
           data = rawBody ? JSON.parse(rawBody) : {};
         } catch {
-          // Response wasn't JSON - fall through with an empty object.
+          // Response wasn't JSON - continue with an empty object.
         }
 
         if (!res.ok) {
-          throw new Error(data.error || x.failedOrder);
+          if (placed.length > 0) setInfo(`${x.orderedOk}: ${placed.join(', ')}. ${x.remaining}`);
+          setError(`${x.failedFor} "${item.name}": ${data.error || x.failedOrder}`);
+          return;
         }
+
+        // This item is ordered: take it out of the cart right away so it
+        // can never be ordered a second time.
+        placed.push(item.name);
+        removeItem(item.productId);
       }
 
+      // Every item was ordered.
+      finishedRef.current = true;
       clearCart();
       router.push('/orders');
     } catch (err: any) {
-      setError(err.message || x.wentWrong);
+      setError(err?.message || x.wentWrong);
     } finally {
       setLoading(false);
     }
@@ -205,6 +228,12 @@ export default function CheckoutPage() {
               className="w-full rounded-xl px-4 py-3 border border-night/15 focus:border-market-500 focus:ring-1 focus:ring-market-500 outline-none transition"
             />
           </div>
+
+          {info && (
+            <div className="mb-4 p-3 bg-green-50 text-green-700 rounded-xl text-sm">
+              ✅ {info}
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 p-3 bg-red-50 text-red-600 rounded-xl text-sm">

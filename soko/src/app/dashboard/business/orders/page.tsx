@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { formatOrderNumber } from '@/lib/pricing';
+import { useTranslation } from '@/components/LanguageProvider';
 
 function formatTZS(n: number) {
   return 'TZS ' + Math.round(n).toLocaleString('en-US');
@@ -48,7 +49,14 @@ const CANCEL_REASONS = [
   'Other',
 ];
 
+const TEXT = {
+  en: { reason: 'Cancellation reason', updateFailed: 'Could not update the order. Please try again.' },
+  sw: { reason: 'Sababu ya kughairi', updateFailed: 'Imeshindwa kubadilisha oda. Tafadhali jaribu tena.' },
+};
+
 export default function BusinessOrdersPage() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [orders, setOrders] = useState<any[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -56,6 +64,7 @@ export default function BusinessOrdersPage() {
   const [search, setSearch] = useState('');
   const [cancelTarget, setCancelTarget] = useState<string | null>(null);
   const [cancelReason, setCancelReason] = useState(CANCEL_REASONS[0]);
+  const [actionError, setActionError] = useState('');
 
   function loadCounts() {
     fetch('/api/orders?counts=1')
@@ -90,11 +99,20 @@ export default function BusinessOrdersPage() {
   useEffect(loadOrders, [filter, search]);
 
   async function updateStatus(orderId: string, status: string, cancellationReason?: string) {
-    await fetch(`/api/orders/${orderId}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ status, cancellationReason }),
-    });
+    setActionError('');
+    try {
+      const res = await fetch(`/api/orders/${orderId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status, cancellationReason }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        setActionError(data.error || x.updateFailed);
+      }
+    } catch {
+      setActionError(x.updateFailed);
+    }
     loadOrders();
     loadCounts();
   }
@@ -132,6 +150,10 @@ export default function BusinessOrdersPage() {
         ))}
       </div>
 
+      {actionError && (
+        <div className="mb-4 p-3 bg-red-50 text-red-600 rounded-xl text-sm">❌ {actionError}</div>
+      )}
+
       {loading ? (
         <p className="text-night/50 text-sm">Loading…</p>
       ) : orders.length === 0 ? (
@@ -159,6 +181,11 @@ export default function BusinessOrdersPage() {
                   <p className="text-xs text-night/40 mt-1">
                     Delivery: {o.deliveryOption.replaceAll('_', ' ').toLowerCase()}
                   </p>
+                  {o.status === 'CANCELLED' && o.cancellationReason && (
+                    <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 mt-2">
+                      <strong>{x.reason}:</strong> {o.cancellationReason}
+                    </p>
+                  )}
                 </div>
                 <div className="text-right">
                   <p className="font-bold">{formatTZS(o.totalPrice)}</p>

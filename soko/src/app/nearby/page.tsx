@@ -4,10 +4,28 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import ContactSellerModal from '@/components/ContactSellerModal';
+import { useTranslation } from '@/components/LanguageProvider';
 
 const NearbyShopsMap = dynamic(() => import('@/components/NearbyShopsMap'), { ssr: false });
 
+const TEXT = {
+  en: {
+    title: 'Shops near you',
+    shopsNearby: 'shops nearby',
+    noShops: 'No shops found yet.',
+    away: 'away',
+  },
+  sw: {
+    title: 'Maduka karibu nawe',
+    shopsNearby: 'maduka karibu',
+    noShops: 'Hakuna maduka yaliyopatikana bado.',
+    away: 'kutoka hapa',
+  },
+};
+
 export default function NearbyShopsPage() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [shops, setShops] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
@@ -72,7 +90,7 @@ export default function NearbyShopsPage() {
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </Link>
-        <h1 className="font-display text-2xl font-bold text-night">Shops near you</h1>
+        <h1 className="font-display text-2xl font-bold text-night">{x.title}</h1>
       </div>
 
       {loading || !userLocation ? (
@@ -90,14 +108,14 @@ export default function NearbyShopsPage() {
             />
           </div>
           <span className="absolute top-3 left-3 bg-white shadow px-3 py-1.5 rounded-full text-xs font-semibold text-night z-[400]">
-            {shops.length} shops nearby
+            {shops.length} {x.shopsNearby}
           </span>
         </div>
       )}
 
       <div className="space-y-3">
         {sortedShops.length === 0 && !loading ? (
-          <p className="text-sm text-night/50 text-center py-8">No shops found yet.</p>
+          <p className="text-sm text-night/50 text-center py-8">{x.noShops}</p>
         ) : (
           sortedShops.map((shop) => (
             <button
@@ -123,7 +141,7 @@ export default function NearbyShopsPage() {
                       ★ {avgRating(shop)!.toFixed(1)}
                     </span>
                   )}
-                  {distanceOf(shop) && <span>· {distanceOf(shop)} away</span>}
+                  {distanceOf(shop) && <span>· {distanceOf(shop)} {x.away}</span>}
                 </div>
               </div>
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-night/30 shrink-0">

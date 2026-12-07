@@ -212,12 +212,12 @@ export default function HelpBot() {
       <button
         onClick={() => setOpen(true)}
         aria-label={t.open}
-        className="fixed right-4 bottom-20 md:bottom-6 z-40 flex items-center gap-2 rounded-full bg-[#F97316] hover:bg-[#EA580C] text-white font-semibold text-sm pl-3 pr-4 py-3 shadow-lg transition"
+        className="fixed right-3 bottom-20 md:bottom-6 z-40 flex flex-col items-center transition hover:scale-105"
       >
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-        </svg>
-        {t.open}
+        <img src="/helpbot.png" alt="" width={64} height={64} className="w-16 h-16 drop-shadow-lg" />
+        <span className="-mt-1 rounded-full bg-[#F97316] text-white text-[11px] font-semibold px-3 py-0.5 shadow">
+          {t.open}
+        </span>
       </button>
     );
   }
@@ -225,7 +225,10 @@ export default function HelpBot() {
   return (
     <div className="fixed right-4 bottom-20 md:bottom-6 z-50 w-[calc(100%-2rem)] sm:w-96 max-h-[70vh] flex flex-col rounded-2xl bg-white shadow-2xl border border-night/10 overflow-hidden">
       <div className="flex items-center justify-between bg-[#1E40AF] text-white px-4 py-3 shrink-0">
-        <p className="font-semibold text-sm">{t.title}</p>
+        <div className="flex items-center gap-2">
+          <img src="/helpbot.png" alt="" width={28} height={28} className="w-7 h-7" />
+          <p className="font-semibold text-sm">{t.title}</p>
+        </div>
         <button onClick={() => setOpen(false)} aria-label={t.close} className="w-7 h-7 flex items-center justify-center rounded-full hover:bg-white/15">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M18 6L6 18M6 6l12 12" />

@@ -2,12 +2,36 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
 
 function formatTZS(n: number) {
   return 'TZS ' + Math.round(n).toLocaleString('en-US');
 }
 
+const TEXT = {
+  en: {
+    title: 'Wishlist',
+    loading: 'Loading...',
+    emptyTitle: 'Your wishlist is empty',
+    emptyBody: 'Tap the heart icon on any product to save it here.',
+    priceDropped: 'Price dropped!',
+    outOfStock: 'Out of stock',
+    remove: 'Remove from wishlist',
+  },
+  sw: {
+    title: 'Orodha ya Matamanio',
+    loading: 'Inapakia...',
+    emptyTitle: 'Orodha yako ya matamanio ni tupu',
+    emptyBody: 'Bonyeza ikoni ya moyo kwenye bidhaa yoyote ili kuihifadhi hapa.',
+    priceDropped: 'Bei imeshuka!',
+    outOfStock: 'Imeisha',
+    remove: 'Ondoa kwenye orodha',
+  },
+};
+
 export default function WishlistPage() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -34,16 +58,16 @@ export default function WishlistPage() {
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </Link>
-        <h1 className="font-display text-2xl font-bold text-night">Wishlist</h1>
+        <h1 className="font-display text-2xl font-bold text-night">{x.title}</h1>
       </div>
 
       {loading ? (
-        <p className="text-night/50 text-sm">Loading...</p>
+        <p className="text-night/50 text-sm">{x.loading}</p>
       ) : items.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-5xl mb-4">❤️</div>
-          <p className="font-semibold text-night/70">Your wishlist is empty</p>
-          <p className="text-sm text-night/50 mt-1">Tap the heart icon on any product to save it here.</p>
+          <p className="font-semibold text-night/70">{x.emptyTitle}</p>
+          <p className="text-sm text-night/50 mt-1">{x.emptyBody}</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -71,14 +95,14 @@ export default function WishlistPage() {
                     <span className="text-xs text-clay-500 line-through">{formatTZS(item.priceAtSave)}</span>
                   )}
                   {item.priceDropped && (
-                    <span className="badge bg-teal-50 text-teal-600 text-[10px]">Price dropped!</span>
+                    <span className="badge bg-teal-50 text-teal-600 text-[10px]">{x.priceDropped}</span>
                   )}
-                  {!item.inStock && <span className="badge bg-night/5 text-night/50 text-[10px]">Out of stock</span>}
+                  {!item.inStock && <span className="badge bg-night/5 text-night/50 text-[10px]">{x.outOfStock}</span>}
                 </div>
               </div>
               <button
                 onClick={() => remove(item.product.id)}
-                aria-label="Remove from wishlist"
+                aria-label={x.remove}
                 className="w-8 h-8 rounded-full flex items-center justify-center text-night/30 hover:text-clay-500 hover:bg-clay-50 transition shrink-0"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">

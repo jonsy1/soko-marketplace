@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import StarRating from './StarRating';
+import { useTranslation } from '@/components/LanguageProvider';
 
 interface ContactSellerModalProps {
   business: {
@@ -21,6 +22,45 @@ interface ContactSellerModalProps {
   onClose: () => void;
 }
 
+const TEXT = {
+  en: {
+    close: 'Close',
+    openNow: 'Open now',
+    closed: 'Closed',
+    away: 'away',
+    contactIntro: 'Contact this shop directly or get directions to visit in person.',
+    call: 'Call shop',
+    text: 'Text message',
+    directions: 'Get directions',
+    shopLocation: 'Shop location',
+    rateShop: 'Rate this shop',
+    thanks: 'Thank you for your review!',
+    commentPlaceholder: 'Write your comment (optional)',
+    sending: 'Sending…',
+    sendReview: 'Send review',
+    loginToReview: 'Log in to leave a review',
+    customer: 'Soko Customer',
+  },
+  sw: {
+    close: 'Funga',
+    openNow: 'Imefunguliwa',
+    closed: 'Imefungwa',
+    away: 'kutoka hapa',
+    contactIntro: 'Wasiliana na duka hili moja kwa moja au pata maelekezo ya kulifikia.',
+    call: 'Piga simu',
+    text: 'Tuma ujumbe',
+    directions: 'Pata maelekezo',
+    shopLocation: 'Mahali pa duka',
+    rateShop: 'Kadiria duka hili',
+    thanks: 'Asante kwa review yako!',
+    commentPlaceholder: 'Andika maoni yako (si lazima)',
+    sending: 'Inatuma…',
+    sendReview: 'Tuma review',
+    loginToReview: 'Ingia ili utoe review',
+    customer: 'Mteja wa Soko',
+  },
+};
+
 function toWhatsAppNumber(phone: string) {
   const digits = phone.replace(/\D/g, '');
   if (digits.startsWith('0')) return `255${digits.slice(1)}`;
@@ -30,6 +70,8 @@ function toWhatsAppNumber(phone: string) {
 
 export default function ContactSellerModal({ business, distance, onClose }: ContactSellerModalProps) {
   const { data: session } = useSession();
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const isLoggedIn = !!session?.user;
 
   const [reviews, setReviews] = useState<any[]>([]);
@@ -101,7 +143,7 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
           <button
             onClick={onClose}
             className="absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-sm flex items-center justify-center text-night/70 hover:bg-white transition"
-            aria-label="Close"
+            aria-label={x.close}
           >
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" />
@@ -130,18 +172,16 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
                 business.isOpen ? 'bg-teal-50 text-teal-600' : 'bg-clay-50 text-clay-600'
               }`}
             >
-              {business.isOpen ? 'Open now' : 'Closed'}
+              {business.isOpen ? x.openNow : x.closed}
             </span>
             {distance && (
               <span className="text-xs font-semibold px-3 py-1 rounded-full bg-market-50 text-market-600">
-                {distance} away
+                {distance} {x.away}
               </span>
             )}
           </div>
 
-          <p className="text-sm text-night/60 mt-4">
-            Contact this shop directly or get directions to visit in person.
-          </p>
+          <p className="text-sm text-night/60 mt-4">{x.contactIntro}</p>
 
           {/* Action buttons */}
           <div className="grid grid-cols-2 gap-3 mt-5">
@@ -164,7 +204,7 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
                 <rect x="7" y="2" width="10" height="20" rx="2" />
                 <path d="M11 18h2" />
               </svg>
-              Call shop
+              {x.call}
             </Link>
             <Link
               href={`sms:${business.phone}`}
@@ -173,7 +213,7 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M4 4h16v12H7l-3 3V4z" />
               </svg>
-              Text message
+              {x.text}
             </Link>
             {directionsUrl ? (
               <Link
@@ -186,7 +226,7 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
                   <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                Get directions
+                {x.directions}
               </Link>
             ) : (
               <div />
@@ -202,24 +242,24 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
               </svg>
             </div>
             <div>
-              <p className="text-sm font-semibold text-night">Shop location</p>
+              <p className="text-sm font-semibold text-night">{x.shopLocation}</p>
               <p className="text-xs text-night/50">{business.location}</p>
             </div>
           </div>
 
           {/* Rate this shop */}
           <div className="mt-6 border-t border-night/10 pt-5">
-            <p className="font-semibold text-night text-sm mb-2">Rate this shop</p>
+            <p className="font-semibold text-night text-sm mb-2">{x.rateShop}</p>
             {isLoggedIn ? (
               submitted ? (
-                <p className="text-sm text-teal-600">Asante kwa review yako!</p>
+                <p className="text-sm text-teal-600">{x.thanks}</p>
               ) : (
                 <div>
                   <StarRating value={myRating} interactive size={26} onChange={setMyRating} />
                   <textarea
                     value={myComment}
                     onChange={(e) => setMyComment(e.target.value)}
-                    placeholder="Andika maoni yako (si lazima)"
+                    placeholder={x.commentPlaceholder}
                     rows={2}
                     className="input rounded-xl mt-2 text-sm"
                   />
@@ -228,13 +268,13 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
                     disabled={myRating < 1 || submitting}
                     className="mt-2 bg-market-500 hover:bg-market-600 disabled:opacity-50 text-white text-sm font-semibold rounded-xl px-4 py-2 transition"
                   >
-                    {submitting ? 'Inatuma…' : 'Tuma review'}
+                    {submitting ? x.sending : x.sendReview}
                   </button>
                 </div>
               )
             ) : (
               <Link href="/login" className="text-sm text-market-500 hover:underline">
-                Ingia ili utoe review
+                {x.loginToReview}
               </Link>
             )}
           </div>
@@ -245,7 +285,7 @@ export default function ContactSellerModal({ business, distance, onClose }: Cont
               {reviews.slice(0, 5).map((r) => (
                 <div key={r.id} className="border-t border-night/5 pt-3">
                   <div className="flex items-center justify-between">
-                    <p className="text-sm font-medium text-night">{r.customer?.name || 'Soko Customer'}</p>
+                    <p className="text-sm font-medium text-night">{r.customer?.name || x.customer}</p>
                     <StarRating value={r.rating} size={12} />
                   </div>
                   {r.comment && <p className="text-xs text-night/60 mt-0.5">{r.comment}</p>}

@@ -1,12 +1,33 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
+
+const TEXT = {
+  en: {
+    title: 'Buyer Tools',
+    subtitle: 'Everything to help you shop smarter on Soko.',
+    comingSoon: 'Coming soon',
+    nearby: { title: 'Nearby Sellers', description: 'Find shops close to you on the map' },
+    compare: { title: 'Compare Prices', description: 'See the same product from different sellers' },
+    wishlist: { title: 'Wishlist & Price Alerts', description: 'Save products and get notified on price drops' },
+    delivery: { title: 'Delivery Estimator', description: 'See estimated delivery or pickup time before ordering' },
+  },
+  sw: {
+    title: 'Zana za Mnunuzi',
+    subtitle: 'Kila kitu cha kukusaidia kununua kwa busara kwenye Soko.',
+    comingSoon: 'Inakuja hivi karibuni',
+    nearby: { title: 'Wauzaji wa Karibu', description: 'Tafuta maduka yaliyo karibu nawe kwenye ramani' },
+    compare: { title: 'Linganisha Bei', description: 'Tazama bidhaa ile ile kutoka kwa wauzaji tofauti' },
+    wishlist: { title: 'Orodha ya Matamanio na Tahadhari za Bei', description: 'Hifadhi bidhaa na ujulishwe bei ikishuka' },
+    delivery: { title: 'Makadirio ya Usafirishaji', description: 'Tazama muda wa kuletewa au kuchukua kabla ya kuagiza' },
+  },
+};
 
 const TOOLS = [
   {
+    key: 'nearby' as const,
     href: '/nearby',
-    title: 'Nearby Sellers',
-    description: 'Find shops close to you on the map',
     color: 'bg-market-500',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -17,9 +38,8 @@ const TOOLS = [
     available: true,
   },
   {
+    key: 'compare' as const,
     href: '/buyer-tools/compare',
-    title: 'Compare Prices',
-    description: 'See the same product from different sellers',
     color: 'bg-teal-500',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -30,9 +50,8 @@ const TOOLS = [
     available: false,
   },
   {
+    key: 'wishlist' as const,
     href: '/buyer-tools/wishlist',
-    title: 'Wishlist & Price Alerts',
-    description: 'Save products and get notified on price drops',
     color: 'bg-clay-500',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -42,9 +61,8 @@ const TOOLS = [
     available: true,
   },
   {
+    key: 'delivery' as const,
     href: '/buyer-tools/delivery-estimator',
-    title: 'Delivery Estimator',
-    description: 'See estimated delivery or pickup time before ordering',
     color: 'bg-market-600',
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -59,14 +77,18 @@ const TOOLS = [
 ];
 
 export default function BuyerToolsPage() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
+
   return (
     <div className="max-w-4xl mx-auto px-4 py-10">
-      <h1 className="font-display text-2xl font-bold text-night mb-1">Buyer Tools</h1>
-      <p className="text-night/50 text-sm mb-8">Everything to help you shop smarter on Soko.</p>
+      <h1 className="font-display text-2xl font-bold text-night mb-1">{x.title}</h1>
+      <p className="text-night/50 text-sm mb-8">{x.subtitle}</p>
 
       <div className="grid sm:grid-cols-2 gap-4">
-        {TOOLS.map((tool) =>
-          tool.available ? (
+        {TOOLS.map((tool) => {
+          const tx = x[tool.key];
+          return tool.available ? (
             <Link
               key={tool.href}
               href={tool.href}
@@ -76,8 +98,8 @@ export default function BuyerToolsPage() {
                 {tool.icon}
               </span>
               <div>
-                <p className="font-semibold text-night">{tool.title}</p>
-                <p className="text-sm text-night/50 mt-0.5">{tool.description}</p>
+                <p className="font-semibold text-night">{tx.title}</p>
+                <p className="text-sm text-night/50 mt-0.5">{tx.description}</p>
               </div>
             </Link>
           ) : (
@@ -86,15 +108,15 @@ export default function BuyerToolsPage() {
                 {tool.icon}
               </span>
               <div>
-                <p className="font-semibold text-night">{tool.title}</p>
-                <p className="text-sm text-night/50 mt-0.5">{tool.description}</p>
+                <p className="font-semibold text-night">{tx.title}</p>
+                <p className="text-sm text-night/50 mt-0.5">{tx.description}</p>
                 <span className="inline-block mt-2 text-[10px] font-semibold uppercase tracking-wide text-night/40 bg-night/5 px-2 py-0.5 rounded-full">
-                  Coming soon
+                  {x.comingSoon}
                 </span>
               </div>
             </div>
-          )
-        )}
+          );
+        })}
       </div>
     </div>
   );

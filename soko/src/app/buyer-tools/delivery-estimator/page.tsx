@@ -2,6 +2,52 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
+
+const TEXT = {
+  en: {
+    title: 'Delivery Estimator',
+    intro: 'Estimates are approximate, based on typical delivery times for the distance involved, not live tracking.',
+    searchLabel: 'Search for a shop',
+    searchPlaceholder: 'Type a shop name...',
+    searching: 'Searching...',
+    deliveryMethod: 'Delivery method',
+    pickup: 'Customer pickup',
+    sellerDelivery: 'Seller delivery',
+    meet: 'Meet directly',
+    estimatedTime: 'Estimated time',
+    pickupText: 'Ready whenever the shop is open. Visit anytime to collect your order.',
+    meetText: 'Time depends on what you and the seller agree on after placing the order.',
+    approx: 'Approx.',
+    kmFromYou: 'km from you',
+    unavailable: 'Estimate unavailable - shop location not set',
+    t1: '30 - 60 minutes (typical for this distance)',
+    t2: '1 - 2 hours (typical for this distance)',
+    t3: '2 - 4 hours (typical for this distance)',
+    t4: 'Same day, depending on the seller (long distance)',
+  },
+  sw: {
+    title: 'Makadirio ya Usafirishaji',
+    intro: 'Makadirio ni ya takriban, kulingana na muda wa kawaida wa kuleta kwa umbali husika, si ufuatiliaji wa moja kwa moja.',
+    searchLabel: 'Tafuta duka',
+    searchPlaceholder: 'Andika jina la duka...',
+    searching: 'Inatafuta...',
+    deliveryMethod: 'Njia ya kupokea',
+    pickup: 'Kuchukua mwenyewe',
+    sellerDelivery: 'Muuzaji kuleta',
+    meet: 'Kukutana moja kwa moja',
+    estimatedTime: 'Muda unaokadiriwa',
+    pickupText: 'Tayari wakati wowote duka likiwa wazi. Nenda wakati wowote kuchukua oda yako.',
+    meetText: 'Muda unategemea mtakachokubaliana na muuzaji baada ya kuweka oda.',
+    approx: 'Takriban',
+    kmFromYou: 'km kutoka ulipo',
+    unavailable: 'Makadirio hayapatikani - eneo la duka halijawekwa',
+    t1: 'Dakika 30 - 60 (kawaida kwa umbali huu)',
+    t2: 'Saa 1 - 2 (kawaida kwa umbali huu)',
+    t3: 'Saa 2 - 4 (kawaida kwa umbali huu)',
+    t4: 'Siku hiyo hiyo, kulingana na muuzaji (umbali mrefu)',
+  },
+};
 
 function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   const R = 6371;
@@ -13,15 +59,9 @@ function haversineKm(lat1: number, lon1: number, lat2: number, lon2: number) {
   return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function estimateForDelivery(distanceKm: number | null) {
-  if (distanceKm === null) return 'Estimate unavailable — shop location not set';
-  if (distanceKm < 3) return '30 - 60 minutes (typical for this distance)';
-  if (distanceKm < 8) return '1 - 2 hours (typical for this distance)';
-  if (distanceKm < 20) return '2 - 4 hours (typical for this distance)';
-  return 'Same day, depending on the seller (long distance)';
-}
-
 export default function DeliveryEstimatorPage() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [query, setQuery] = useState('');
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
@@ -30,6 +70,14 @@ export default function DeliveryEstimatorPage() {
     'CUSTOMER_PICKUP'
   );
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+
+  function estimateForDelivery(distanceKm: number | null) {
+    if (distanceKm === null) return x.unavailable;
+    if (distanceKm < 3) return x.t1;
+    if (distanceKm < 8) return x.t2;
+    if (distanceKm < 20) return x.t3;
+    return x.t4;
+  }
 
   useEffect(() => {
     if (!navigator.geolocation) return;
@@ -73,14 +121,12 @@ export default function DeliveryEstimatorPage() {
             <path d="M15 18l-6-6 6-6" />
           </svg>
         </Link>
-        <h1 className="font-display text-2xl font-bold text-night">Delivery Estimator</h1>
+        <h1 className="font-display text-2xl font-bold text-night">{x.title}</h1>
       </div>
-      <p className="text-night/50 text-sm mb-6">
-        Estimates are approximate, based on typical delivery times for the distance involved — not live tracking.
-      </p>
+      <p className="text-night/50 text-sm mb-6">{x.intro}</p>
 
       <div className="card p-5 mb-5">
-        <label className="label mb-2">Search for a shop</label>
+        <label className="label mb-2">{x.searchLabel}</label>
         <input
           type="text"
           value={query}
@@ -88,11 +134,11 @@ export default function DeliveryEstimatorPage() {
             setQuery(e.target.value);
             setSelected(null);
           }}
-          placeholder="Type a shop name..."
+          placeholder={x.searchPlaceholder}
           className="input w-full"
         />
 
-        {loading && <p className="text-xs text-night/40 mt-2">Searching...</p>}
+        {loading && <p className="text-xs text-night/40 mt-2">{x.searching}</p>}
 
         {!selected && businesses.length > 0 && (
           <div className="mt-3 space-y-1">
@@ -128,7 +174,7 @@ export default function DeliveryEstimatorPage() {
             </div>
           </div>
 
-          <label className="label mb-2">Delivery method</label>
+          <label className="label mb-2">{x.deliveryMethod}</label>
           <div className="flex flex-col gap-2 mb-5">
             <button
               onClick={() => setDeliveryOption('CUSTOMER_PICKUP')}
@@ -136,7 +182,7 @@ export default function DeliveryEstimatorPage() {
                 deliveryOption === 'CUSTOMER_PICKUP' ? 'border-market-500 bg-market-50' : 'border-night/10'
               }`}
             >
-              Customer pickup
+              {x.pickup}
             </button>
             <button
               onClick={() => setDeliveryOption('SELLER_DELIVERY')}
@@ -144,7 +190,7 @@ export default function DeliveryEstimatorPage() {
                 deliveryOption === 'SELLER_DELIVERY' ? 'border-market-500 bg-market-50' : 'border-night/10'
               }`}
             >
-              Seller delivery
+              {x.sellerDelivery}
             </button>
             <button
               onClick={() => setDeliveryOption('MEET_DIRECTLY')}
@@ -152,30 +198,24 @@ export default function DeliveryEstimatorPage() {
                 deliveryOption === 'MEET_DIRECTLY' ? 'border-market-500 bg-market-50' : 'border-night/10'
               }`}
             >
-              Meet directly
+              {x.meet}
             </button>
           </div>
 
           <div className="bg-market-50 rounded-2xl p-4">
-            <p className="text-xs text-night/50 font-semibold uppercase mb-1">Estimated time</p>
-            {deliveryOption === 'CUSTOMER_PICKUP' && (
-              <p className="text-sm text-night">
-                Ready whenever the shop is open — visit anytime to collect your order.
-              </p>
-            )}
+            <p className="text-xs text-night/50 font-semibold uppercase mb-1">{x.estimatedTime}</p>
+            {deliveryOption === 'CUSTOMER_PICKUP' && <p className="text-sm text-night">{x.pickupText}</p>}
             {deliveryOption === 'SELLER_DELIVERY' && (
               <>
                 <p className="text-sm text-night">{estimateForDelivery(distanceKm)}</p>
                 {distanceKm !== null && (
-                  <p className="text-xs text-night/40 mt-1">Approx. {distanceKm.toFixed(1)} km from you</p>
+                  <p className="text-xs text-night/40 mt-1">
+                    {x.approx} {distanceKm.toFixed(1)} {x.kmFromYou}
+                  </p>
                 )}
               </>
             )}
-            {deliveryOption === 'MEET_DIRECTLY' && (
-              <p className="text-sm text-night">
-                Time depends on what you and the seller agree on after placing the order.
-              </p>
-            )}
+            {deliveryOption === 'MEET_DIRECTLY' && <p className="text-sm text-night">{x.meetText}</p>}
           </div>
         </div>
       )}

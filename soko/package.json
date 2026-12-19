@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@prisma/client": "5.19.1",
+    "@tensorflow-models/mobilenet": "^2.1.1",
+    "@tensorflow/tfjs": "^4.22.0",
     "@vercel/blob": "2.8.0",
     "bcryptjs": "2.4.3",
     "leaflet": "^1.9.4",

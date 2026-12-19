@@ -18,6 +18,7 @@ const EXTRA = {
     searchPlaceholder: 'Search products...',
     searchHint: 'Search for products, brands, and categories',
     search: 'Search',
+    scan: 'Search by photo',
     cart: 'Cart',
     myAccountLabel: 'My Account',
     toggleMenu: 'Toggle menu',
@@ -31,6 +32,7 @@ const EXTRA = {
     searchPlaceholder: 'Tafuta bidhaa...',
     searchHint: 'Tafuta bidhaa, chapa na aina za bidhaa',
     search: 'Tafuta',
+    scan: 'Tafuta kwa picha',
     cart: 'Kapu',
     myAccountLabel: 'Akaunti Yangu',
     toggleMenu: 'Fungua menyu',
@@ -107,14 +109,25 @@ export default function NavbarClient({
 
         {/* Search Bar - Desktop */}
         <div className="hidden md:flex flex-1 max-w-md relative">
-          <form onSubmit={handleSearchSubmit} className="w-full">
+          <form onSubmit={handleSearchSubmit} className="w-full relative">
             <input
               type="text"
               placeholder={x.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full rounded-full px-4 py-2 text-sm bg-market-50 text-night placeholder-night/40 border border-night/10 focus:outline-none focus:ring-2 focus:ring-market-400 focus:bg-white transition"
+              className="w-full rounded-full pl-4 pr-11 py-2 text-sm bg-market-50 text-night placeholder-night/40 border border-night/10 focus:outline-none focus:ring-2 focus:ring-market-400 focus:bg-white transition"
             />
+            <Link
+              href="/scan"
+              aria-label={x.scan}
+              title={x.scan}
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-[#F97316] hover:bg-[#F97316]/10 transition"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                <circle cx="12" cy="13" r="4" />
+              </svg>
+            </Link>
           </form>
         </div>
 
@@ -155,6 +168,17 @@ export default function NavbarClient({
               <path d="m21 21-4.3-4.3" />
             </svg>
           </button>
+
+          <Link
+            href="/scan"
+            aria-label={x.scan}
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-full text-[#F97316] hover:bg-night/5 transition-colors shrink-0"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+              <circle cx="12" cy="13" r="4" />
+            </svg>
+          </Link>
 
           <LanguageToggle />
 

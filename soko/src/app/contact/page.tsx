@@ -21,6 +21,9 @@ const TEXT = {
     yourEmail: 'Your Email',
     message: 'Message',
     send: 'Send Message',
+    sending: 'Sending…',
+    failed: 'Could not send your message. Please try again.',
+    network: 'Could not send your message. Check your connection and try again.',
   },
   sw: {
     title: 'Wasiliana Nasi',
@@ -38,20 +41,42 @@ const TEXT = {
     yourEmail: 'Barua Pepe Yako',
     message: 'Ujumbe',
     send: 'Tuma Ujumbe',
+    sending: 'Inatuma…',
+    failed: 'Ujumbe haukutumwa. Tafadhali jaribu tena.',
+    network: 'Ujumbe haukutumwa. Angalia mtandao wako na ujaribu tena.',
   },
 };
 
 export default function ContactPage() {
   const { lang } = useTranslation();
   const x = TEXT[lang];
-  const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', message: '', website: '' });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    // Hapa unaweza kuongeza logic ya kutuma email
-    setIsSubmitted(true);
-    setFormData({ name: '', email: '', message: '' });
+    setError('');
+    setSending(true);
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) {
+        setIsSubmitted(true);
+        setFormData({ name: '', email: '', message: '', website: '' });
+      } else {
+        setError(data.error || x.failed);
+      }
+    } catch {
+      setError(x.network);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -99,11 +124,15 @@ export default function ContactPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {error && (
+                <div className="text-sm bg-red-50 text-red-600 px-3 py-2 rounded-card">❌ {error}</div>
+              )}
               <div>
                 <label className="label">{x.yourName}</label>
                 <input
                   type="text"
                   required
+                  maxLength={80}
                   className="input"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
@@ -114,6 +143,7 @@ export default function ContactPage() {
                 <input
                   type="email"
                   required
+                  maxLength={120}
                   className="input"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
@@ -124,13 +154,27 @@ export default function ContactPage() {
                 <textarea
                   required
                   rows={4}
+                  maxLength={2000}
                   className="input resize-none"
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                 />
               </div>
-              <button type="submit" className="btn btn-primary w-full">
-                {x.send}
+              {/* Hidden anti-bot field: people never see or fill this */}
+              <div style={{ position: 'absolute', left: '-9999px' }} aria-hidden="true">
+                <label>
+                  Website
+                  <input
+                    type="text"
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={formData.website}
+                    onChange={(e) => setFormData({ ...formData, website: e.target.value })}
+                  />
+                </label>
+              </div>
+              <button type="submit" disabled={sending} className="btn btn-primary w-full disabled:opacity-60">
+                {sending ? x.sending : x.send}
               </button>
             </form>
           )}

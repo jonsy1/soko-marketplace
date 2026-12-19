@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -14,6 +13,35 @@ const LanguageToggle = dynamic(() => import('./LanguageToggle'), {
   loading: () => <div className="w-9 h-9 rounded-full bg-night/5 animate-pulse" />,
 });
 
+const EXTRA = {
+  en: {
+    searchPlaceholder: 'Search products...',
+    searchHint: 'Search for products, brands, and categories',
+    search: 'Search',
+    cart: 'Cart',
+    myAccountLabel: 'My Account',
+    toggleMenu: 'Toggle menu',
+    closeMenu: 'Close menu',
+    terms: 'Terms of Service',
+    privacy: 'Privacy Policy',
+    about: 'About Us',
+    contact: 'Contact Us',
+  },
+  sw: {
+    searchPlaceholder: 'Tafuta bidhaa...',
+    searchHint: 'Tafuta bidhaa, chapa na aina za bidhaa',
+    search: 'Tafuta',
+    cart: 'Kapu',
+    myAccountLabel: 'Akaunti Yangu',
+    toggleMenu: 'Fungua menyu',
+    closeMenu: 'Funga menyu',
+    terms: 'Masharti ya Huduma',
+    privacy: 'Sera ya Faragha',
+    about: 'Kuhusu Sisi',
+    contact: 'Wasiliana Nasi',
+  },
+};
+
 export default function NavbarClient({
   role,
   name,
@@ -23,7 +51,8 @@ export default function NavbarClient({
   name: string | null;
   isLoggedIn: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t, lang } = useTranslation();
+  const x = EXTRA[lang];
   const { count } = useCart();
   const router = useRouter();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -81,7 +110,7 @@ export default function NavbarClient({
           <form onSubmit={handleSearchSubmit} className="w-full">
             <input
               type="text"
-              placeholder="Search products..."
+              placeholder={x.searchPlaceholder}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full rounded-full px-4 py-2 text-sm bg-market-50 text-night placeholder-night/40 border border-night/10 focus:outline-none focus:ring-2 focus:ring-market-400 focus:bg-white transition"
@@ -119,7 +148,7 @@ export default function NavbarClient({
           <button
             onClick={() => setIsSearchOpen(true)}
             className="md:hidden flex items-center justify-center w-9 h-9 rounded-full text-night/60 hover:bg-night/5 transition-colors shrink-0"
-            aria-label="Search"
+            aria-label={x.search}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="11" cy="11" r="8" />
@@ -132,7 +161,7 @@ export default function NavbarClient({
           <Link
             href="/cart"
             className="relative flex items-center justify-center w-9 h-9 rounded-full text-night/60 hover:bg-night/5 transition-colors shrink-0"
-            aria-label="Cart"
+            aria-label={x.cart}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <circle cx="9" cy="20" r="1.4" />
@@ -151,7 +180,7 @@ export default function NavbarClient({
               <Link
                 href="/account"
                 className="flex items-center justify-center w-9 h-9 rounded-full text-night/60 hover:bg-night/5 transition-colors shrink-0"
-                aria-label="My Account"
+                aria-label={x.myAccountLabel}
               >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="8" r="3.5" />
@@ -186,7 +215,7 @@ export default function NavbarClient({
           <button
             onClick={() => setIsMenuOpen(true)}
             className="md:hidden flex flex-col gap-1.5 p-1.5 hover:bg-night/5 rounded-lg transition shrink-0"
-            aria-label="Toggle menu"
+            aria-label={x.toggleMenu}
           >
             <span className="block w-5 h-0.5 bg-night" />
             <span className="block w-5 h-0.5 bg-night" />
@@ -203,7 +232,7 @@ export default function NavbarClient({
               <input
                 ref={inputRef}
                 type="text"
-                placeholder="Search products..."
+                placeholder={x.searchPlaceholder}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full rounded-xl px-5 py-4 text-lg bg-market-50 text-night placeholder-night/40 border border-night/10 focus:outline-none focus:ring-2 focus:ring-market-400 focus:bg-white transition"
@@ -223,9 +252,7 @@ export default function NavbarClient({
                 </svg>
               </button>
             </form>
-            <p className="text-night/30 text-xs text-center mt-4">
-              Search for products, brands, and categories
-            </p>
+            <p className="text-night/30 text-xs text-center mt-4">{x.searchHint}</p>
           </div>
         </div>
       )}
@@ -264,7 +291,7 @@ export default function NavbarClient({
           <button
             onClick={() => setIsMenuOpen(false)}
             className="w-9 h-9 rounded-full flex items-center justify-center text-night/50 hover:bg-white/70 transition"
-            aria-label="Close menu"
+            aria-label={x.closeMenu}
           >
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M18 6 6 18" />
@@ -318,7 +345,7 @@ export default function NavbarClient({
                 <span className="w-9 h-9 rounded-full bg-market-100 text-market-600 flex items-center justify-center shrink-0">
                   <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="3.5" /><path d="M4.5 20c1.2-4 4-6 7.5-6s6.3 2 7.5 6" /></svg>
                 </span>
-                My Account
+                {x.myAccountLabel}
               </Link>
             )}
           </nav>
@@ -328,19 +355,19 @@ export default function NavbarClient({
           <div className="flex flex-col gap-0.5">
             <Link href="/terms" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-night/5 transition text-night/60 text-sm">
               <span className="w-7 h-7 flex items-center justify-center shrink-0">📜</span>
-              Terms of Service
+              {x.terms}
             </Link>
             <Link href="/privacy" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-night/5 transition text-night/60 text-sm">
               <span className="w-7 h-7 flex items-center justify-center shrink-0">🔒</span>
-              Privacy Policy
+              {x.privacy}
             </Link>
             <Link href="/about" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-night/5 transition text-night/60 text-sm">
               <span className="w-7 h-7 flex items-center justify-center shrink-0">ℹ️</span>
-              About Us
+              {x.about}
             </Link>
             <Link href="/contact" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-night/5 transition text-night/60 text-sm">
               <span className="w-7 h-7 flex items-center justify-center shrink-0">📧</span>
-              Contact Us
+              {x.contact}
             </Link>
           </div>
         </div>

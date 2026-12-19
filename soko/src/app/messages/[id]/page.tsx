@@ -3,10 +3,30 @@
 import { useEffect, useRef, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { useTranslation } from '@/components/LanguageProvider';
+
+const TEXT = {
+  en: {
+    loading: 'Loading…',
+    title: 'Conversation',
+    sayHello: 'Say hello and ask your question.',
+    placeholder: 'Type a message…',
+    send: 'Send',
+  },
+  sw: {
+    loading: 'Inapakia…',
+    title: 'Mazungumzo',
+    sayHello: 'Salimia na uulize swali lako.',
+    placeholder: 'Andika ujumbe…',
+    send: 'Tuma',
+  },
+};
 
 export default function ConversationPage() {
   const { id } = useParams<{ id: string }>();
   const { data: session } = useSession();
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [messages, setMessages] = useState<any[]>([]);
   const [text, setText] = useState('');
   const [loading, setLoading] = useState(true);
@@ -14,16 +34,22 @@ export default function ConversationPage() {
   const bottomRef = useRef<HTMLDivElement>(null);
 
   async function loadMessages() {
-    const res = await fetch(`/api/conversations/${id}/messages`);
-    const data = await res.json();
-    setMessages(Array.isArray(data) ? data : []);
-    setLoading(false);
+    try {
+      const res = await fetch(`/api/conversations/${id}/messages`);
+      const data = await res.json();
+      setMessages(Array.isArray(data) ? data : []);
+    } catch {
+      // keep the messages we already have
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
     loadMessages();
     const interval = setInterval(loadMessages, 5000);
     return () => clearInterval(interval);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
 
   useEffect(() => {
@@ -34,25 +60,28 @@ export default function ConversationPage() {
     e.preventDefault();
     if (!text.trim()) return;
     setSending(true);
-    const res = await fetch(`/api/conversations/${id}/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body: text }),
-    });
-    setSending(false);
-    if (res.ok) {
-      setText('');
-      loadMessages();
+    try {
+      const res = await fetch(`/api/conversations/${id}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: text }),
+      });
+      if (res.ok) {
+        setText('');
+        loadMessages();
+      }
+    } finally {
+      setSending(false);
     }
   }
 
   const myId = (session?.user as any)?.id;
 
-  if (loading) return <div className="max-w-2xl mx-auto px-4 py-10 text-night/50">Loading…</div>;
+  if (loading) return <div className="max-w-2xl mx-auto px-4 py-10 text-night/50">{x.loading}</div>;
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 flex flex-col h-[calc(100vh-64px)]">
-      <h1 className="font-display text-lg font-bold mb-4">Conversation</h1>
+      <h1 className="font-display text-lg font-bold mb-4">{x.title}</h1>
       <div className="flex-1 overflow-y-auto space-y-3 pb-4">
         {messages.map((m) => {
           const isMine = m.senderId === myId;
@@ -71,21 +100,19 @@ export default function ConversationPage() {
           );
         })}
         {messages.length === 0 && (
-          <p className="text-night/50 text-sm text-center mt-8">
-            Say hello and ask your question.
-          </p>
+          <p className="text-night/50 text-sm text-center mt-8">{x.sayHello}</p>
         )}
         <div ref={bottomRef} />
       </div>
       <form onSubmit={handleSend} className="flex gap-2 pt-2 border-t border-night/10">
         <input
           className="input flex-1"
-          placeholder="Type a message…"
+          placeholder={x.placeholder}
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <button className="btn btn-primary" disabled={sending}>
-          Send
+          {x.send}
         </button>
       </form>
     </div>

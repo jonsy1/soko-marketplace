@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
 
 interface Listing {
   id: string;
@@ -14,14 +15,53 @@ interface Listing {
   bannerUrl: string | null;
 }
 
+const TEXT = {
+  en: {
+    title: 'Company services',
+    intro: 'Find companies offering services: photography, transport, construction, printing and more.',
+    advertise: 'Advertise your company',
+    searchPlaceholder: 'Search for a service or company...',
+    search: 'Search',
+    all: 'All',
+    loadError: 'Could not load. Please try again.',
+    loading: 'Loading...',
+    noResults: 'No company found',
+    noneYet: 'No companies yet',
+    tryOther: 'Try another word or another category.',
+    beFirst: 'Be the first to advertise your company on Soko.',
+    contact: 'Contact',
+    website: 'Website',
+    disclaimer: 'Soko does not verify advertised company services. Please verify yourself before paying.',
+  },
+  sw: {
+    title: 'Huduma za kampuni',
+    intro: 'Pata kampuni zinazotoa huduma: picha, usafirishaji, ujenzi, uchapishaji na zaidi.',
+    advertise: 'Tangaza kampuni yako',
+    searchPlaceholder: 'Tafuta huduma au kampuni...',
+    search: 'Tafuta',
+    all: 'Zote',
+    loadError: 'Imeshindwa kupakia. Jaribu tena.',
+    loading: 'Inapakia...',
+    noResults: 'Hakuna kampuni iliyopatikana',
+    noneYet: 'Bado hakuna kampuni',
+    tryOther: 'Jaribu neno lingine au kategoria nyingine.',
+    beFirst: 'Kuwa wa kwanza kutangaza kampuni yako kwenye Soko.',
+    contact: 'Wasiliana',
+    website: 'Tovuti',
+    disclaimer: 'Soko haihakiki huduma za kampuni zilizotangazwa. Thibitisha wewe mwenyewe kabla ya kulipa.',
+  },
+};
+
 export default function ServicesPage() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [categories, setCategories] = useState<string[]>([]);
   const [activeCategory, setActiveCategory] = useState('');
   const [query, setQuery] = useState('');
   const [searchText, setSearchText] = useState('');
   const [listings, setListings] = useState<Listing[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     fetch('/api/listings?categories=1')
@@ -34,7 +74,7 @@ export default function ServicesPage() {
 
   useEffect(() => {
     setLoading(true);
-    setError('');
+    setLoadFailed(false);
     const params = new URLSearchParams();
     if (activeCategory) params.set('category', activeCategory);
     if (query) params.set('q', query);
@@ -46,7 +86,7 @@ export default function ServicesPage() {
       })
       .catch(() => {
         setListings([]);
-        setError('Imeshindwa kupakia. Jaribu tena.');
+        setLoadFailed(true);
       })
       .finally(() => setLoading(false));
   }, [activeCategory, query]);
@@ -60,25 +100,23 @@ export default function ServicesPage() {
     <div className="max-w-6xl mx-auto px-4 py-8 pb-24">
       <div className="flex flex-wrap items-start justify-between gap-3 mb-6">
         <div>
-          <h1 className="font-display text-2xl font-bold text-night">Huduma za kampuni</h1>
-          <p className="text-night/60 text-sm mt-1">
-            Pata kampuni zinazotoa huduma: picha, usafirishaji, ujenzi, uchapishaji na zaidi.
-          </p>
+          <h1 className="font-display text-2xl font-bold text-night">{x.title}</h1>
+          <p className="text-night/60 text-sm mt-1">{x.intro}</p>
         </div>
         <Link href="/services/new" className="btn btn-primary">
-          Tangaza kampuni yako
+          {x.advertise}
         </Link>
       </div>
 
       <form onSubmit={handleSearch} className="flex gap-2 mb-4">
         <input
           className="input flex-1"
-          placeholder="Tafuta huduma au kampuni..."
+          placeholder={x.searchPlaceholder}
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
         />
         <button type="submit" className="btn btn-outline">
-          Tafuta
+          {x.search}
         </button>
       </form>
 
@@ -92,7 +130,7 @@ export default function ServicesPage() {
               : 'rounded-full text-xs px-5 py-2 whitespace-nowrap bg-white border border-night/15 text-night/60'
           }
         >
-          Zote
+          {x.all}
         </button>
         {categories.map((c) => (
           <button
@@ -110,23 +148,21 @@ export default function ServicesPage() {
         ))}
       </div>
 
-      {error && <p className="text-clay-500 text-sm mb-4">{error}</p>}
+      {loadFailed && <p className="text-clay-500 text-sm mb-4">{x.loadError}</p>}
 
       {loading ? (
-        <p className="text-night/50 text-sm">Inapakia...</p>
+        <p className="text-night/50 text-sm">{x.loading}</p>
       ) : listings.length === 0 ? (
         <div className="text-center py-16">
           <div className="text-5xl mb-4">🏢</div>
           <p className="font-semibold text-night/70 text-lg">
-            {query || activeCategory ? 'Hakuna kampuni iliyopatikana' : 'Bado hakuna kampuni'}
+            {query || activeCategory ? x.noResults : x.noneYet}
           </p>
           <p className="text-sm text-night/50 mt-1 mb-6">
-            {query || activeCategory
-              ? 'Jaribu neno lingine au kategoria nyingine.'
-              : 'Kuwa wa kwanza kutangaza kampuni yako kwenye Soko.'}
+            {query || activeCategory ? x.tryOther : x.beFirst}
           </p>
           <Link href="/services/new" className="btn btn-primary">
-            Tangaza kampuni yako
+            {x.advertise}
           </Link>
         </div>
       ) : (
@@ -160,7 +196,7 @@ export default function ServicesPage() {
                   <p className="text-sm text-night/70 mt-2 flex-1 whitespace-pre-line">{item.description}</p>
                   <div className="flex gap-2 mt-4">
                     <Link href={waLink} target="_blank" className="btn btn-primary flex-1 text-center text-sm">
-                      Wasiliana
+                      {x.contact}
                     </Link>
                     {hasWebsite && (
                       <Link
@@ -168,7 +204,7 @@ export default function ServicesPage() {
                         target="_blank"
                         className="btn btn-outline text-sm"
                       >
-                        Tovuti
+                        {x.website}
                       </Link>
                     )}
                   </div>
@@ -179,9 +215,7 @@ export default function ServicesPage() {
         </div>
       )}
 
-      <p className="text-xs text-night/40 text-center mt-10">
-        Soko haihakiki huduma za kampuni zilizotangazwa. Thibitisha wewe mwenyewe kabla ya kulipa.
-      </p>
+      <p className="text-xs text-night/40 text-center mt-10">{x.disclaimer}</p>
     </div>
   );
 }

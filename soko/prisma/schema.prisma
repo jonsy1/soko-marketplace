@@ -55,6 +55,30 @@ enum ListingStatus {
   REJECTED
 }
 
+enum AffiliateStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum CommissionStatus {
+  PENDING
+  AVAILABLE
+  PAID
+  CANCELLED
+}
+
+enum PayoutStatus {
+  REQUESTED
+  PAID
+  REJECTED
+}
+
+enum WalletTxType {
+  TOPUP
+  COMMISSION_CHARGE
+  ADJUSTMENT
+}
+
 model User {
   id            String    @id @default(cuid())
   name          String
@@ -73,6 +97,7 @@ model User {
   reviews               Review[]
   wishlistItems         Wishlist[]
   companyListings       CompanyListing[]
+  affiliate             Affiliate?
 }
 
 model Business {
@@ -98,6 +123,8 @@ model Business {
   conversations Conversation[]
   stockEntries StockEntry[]
   reviews     Review[]
+  wallet      SellerWallet?
+  commissions Commission[]
 }
 
 model Category {
@@ -117,6 +144,7 @@ model Product {
   price       Float
   costPrice   Float?
   discountPercent Int?
+  commissionPercent Int?
   quantity    Int      @default(0)
   imageUrl    String?
   active      Boolean  @default(true)
@@ -210,6 +238,8 @@ model Order {
   note               String?
   cancellationReason String?
   totalPrice         Float
+  deliveredAt        DateTime?
+  referredByCode     String?
   createdAt          DateTime       @default(now())
   customer           User           @relation(fields: [customerId], references: [id])
   customerId         String
@@ -217,6 +247,7 @@ model Order {
   businessId         String
   items              OrderItem[]
   messages           Message[]
+  commission         Commission?
 }
 
 model OrderItem {
@@ -288,4 +319,84 @@ model CompanyListing {
   ownerId         String
 
   @@index([status, activeUntil])
+}
+
+// ---------- Affiliate network ----------
+
+model Affiliate {
+  id          String          @id @default(cuid())
+  code        String          @unique
+  status      AffiliateStatus @default(ACTIVE)
+  payoutPhone String?
+  createdAt   DateTime        @default(now())
+  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId      String          @unique
+  clicks      AffiliateClick[]
+  commissions Commission[]
+  payouts     Payout[]
+}
+
+model AffiliateClick {
+  id          String    @id @default(cuid())
+  createdAt   DateTime  @default(now())
+  productId   String?
+  affiliate   Affiliate @relation(fields: [affiliateId], references: [id], onDelete: Cascade)
+  affiliateId String
+
+  @@index([affiliateId, createdAt])
+}
+
+model Commission {
+  id              String           @id @default(cuid())
+  status          CommissionStatus @default(PENDING)
+  totalAmount     Float
+  affiliateAmount Float
+  sokoAmount      Float
+  availableAt     DateTime?
+  createdAt       DateTime         @default(now())
+  order           Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId         String           @unique
+  affiliate       Affiliate        @relation(fields: [affiliateId], references: [id])
+  affiliateId     String
+  business        Business         @relation(fields: [businessId], references: [id])
+  businessId      String
+  payout          Payout?          @relation(fields: [payoutId], references: [id])
+  payoutId        String?
+
+  @@index([affiliateId, status])
+  @@index([status, availableAt])
+}
+
+model Payout {
+  id          String       @id @default(cuid())
+  amount      Float
+  phone       String
+  status      PayoutStatus @default(REQUESTED)
+  note        String?
+  createdAt   DateTime     @default(now())
+  paidAt      DateTime?
+  affiliate   Affiliate    @relation(fields: [affiliateId], references: [id])
+  affiliateId String
+  commissions Commission[]
+}
+
+model SellerWallet {
+  id           String              @id @default(cuid())
+  balance      Float               @default(0)
+  updatedAt    DateTime            @updatedAt
+  business     Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  businessId   String              @unique
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id        String       @id @default(cuid())
+  type      WalletTxType
+  amount    Float
+  note      String?
+  createdAt DateTime     @default(now())
+  wallet    SellerWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  walletId  String
+
+  @@index([walletId, createdAt])
 }

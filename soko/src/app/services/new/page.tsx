@@ -5,11 +5,91 @@ import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { upload } from '@vercel/blob/client';
 import { compressImage } from '@/lib/compressImage';
+import { useTranslation } from '@/components/LanguageProvider';
 
 const MAX_DESC = 300;
 
+const TEXT = {
+  en: {
+    imageTooBig: 'The image is too large. Choose one under 10 MB.',
+    uploadFailed: 'The image could not be uploaded. Please try again.',
+    needName: 'Enter the company name.',
+    needCategory: 'Choose a category.',
+    needDescription: 'Write a short description of your services.',
+    needPhone: 'Enter a WhatsApp number.',
+    sendFailed: 'Your listing was not sent. Please try again.',
+    networkFailed: 'Your listing was not sent. Check your connection and try again.',
+    title: 'Advertise your company',
+    loginIntro: 'Log in first to advertise your company on Soko. When you finish, you will return here.',
+    login: 'Log in',
+    register: 'Create account',
+    doneTitle: 'Submitted',
+    doneBody: 'We will review it within 24 hours, and email you when your listing is approved.',
+    backToSoko: 'Back to Soko',
+    formIntro: 'Fill in these few details. We review them before they appear to customers.',
+    bannerLabel: 'Banner image (optional)',
+    bannerHelp: 'One image that advertises your company.',
+    addImage: 'Add image',
+    uploading: 'Uploading…',
+    companyName: 'Company name',
+    serviceType: 'Type of service',
+    choose: 'Choose',
+    shortDesc: 'Short description',
+    descPlaceholder: 'Example: We photograph weddings and products. Based in Dar es Salaam.',
+    whatsapp: 'WhatsApp number',
+    moreDetails: 'More details (optional)',
+    area: 'Area',
+    areaPlaceholder: 'Example: Kariakoo, Dar es Salaam',
+    websiteLabel: 'Website or Instagram',
+    websitePlaceholder: 'Example: instagram.com/your_company',
+    sending: 'Sending…',
+    imageUploading: 'Image uploading…',
+    submit: 'Submit listing',
+    disclaimer: 'Soko does not verify advertised company services. Customers are advised to verify for themselves.',
+  },
+  sw: {
+    imageTooBig: 'Picha ni kubwa mno. Chagua iliyo chini ya MB 10.',
+    uploadFailed: 'Picha haikupakiwa. Jaribu tena.',
+    needName: 'Andika jina la kampuni.',
+    needCategory: 'Chagua kategoria.',
+    needDescription: 'Andika maelezo mafupi ya huduma zako.',
+    needPhone: 'Weka namba ya WhatsApp.',
+    sendFailed: 'Tangazo halikutumwa. Jaribu tena.',
+    networkFailed: 'Tangazo halikutumwa. Angalia mtandao wako na ujaribu tena.',
+    title: 'Tangaza kampuni yako',
+    loginIntro: 'Ingia kwanza ili utangaze kampuni yako kwenye Soko. Ukimaliza utarudi hapa.',
+    login: 'Ingia',
+    register: 'Fungua akaunti',
+    doneTitle: 'Imewasilishwa',
+    doneBody: 'Tutaikagua ndani ya masaa 24, na tutakutumia barua pepe tangazo likikubaliwa.',
+    backToSoko: 'Rudi Soko',
+    formIntro: 'Jaza maelezo haya machache. Tutayakagua kabla hayajaonekana kwa wateja.',
+    bannerLabel: 'Picha ya banner (hiari)',
+    bannerHelp: 'Picha moja inayotangaza kampuni yako.',
+    addImage: 'Ongeza picha',
+    uploading: 'Inapakiwa…',
+    companyName: 'Jina la kampuni',
+    serviceType: 'Aina ya huduma',
+    choose: 'Chagua',
+    shortDesc: 'Maelezo mafupi',
+    descPlaceholder: 'Mfano: Tunapiga picha za harusi na bidhaa. Tunapatikana Dar es Salaam.',
+    whatsapp: 'Namba ya WhatsApp',
+    moreDetails: 'Maelezo zaidi (hiari)',
+    area: 'Eneo',
+    areaPlaceholder: 'Mfano: Kariakoo, Dar es Salaam',
+    websiteLabel: 'Tovuti au Instagram',
+    websitePlaceholder: 'Mfano: instagram.com/kampuni_yako',
+    sending: 'Inatuma…',
+    imageUploading: 'Picha inapakiwa…',
+    submit: 'Tuma tangazo',
+    disclaimer: 'Soko haihakiki huduma za kampuni zilizotangazwa. Wateja wanashauriwa kuthibitisha wenyewe.',
+  },
+};
+
 export default function NewListingPage() {
   const { status } = useSession();
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
   const [categories, setCategories] = useState<string[]>([]);
   const [form, setForm] = useState({
     name: '',
@@ -40,7 +120,7 @@ export default function NewListingPage() {
     if (!file) return;
 
     if (file.size > 10 * 1024 * 1024) {
-      setError('Picha ni kubwa mno. Chagua iliyo chini ya MB 10.');
+      setError(x.imageTooBig);
       return;
     }
 
@@ -55,7 +135,7 @@ export default function NewListingPage() {
       });
       setForm((f) => ({ ...f, bannerUrl: blob.url }));
     } catch {
-      setError('Picha haikupakiwa. Jaribu tena.');
+      setError(x.uploadFailed);
       setBannerPreview('');
     } finally {
       setUploading(false);
@@ -67,19 +147,19 @@ export default function NewListingPage() {
     setError('');
 
     if (!form.name.trim()) {
-      setError('Andika jina la kampuni.');
+      setError(x.needName);
       return;
     }
     if (!form.category) {
-      setError('Chagua kategoria.');
+      setError(x.needCategory);
       return;
     }
     if (form.description.trim().length < 10) {
-      setError('Andika maelezo mafupi ya huduma zako.');
+      setError(x.needDescription);
       return;
     }
     if (!form.phone.trim()) {
-      setError('Weka namba ya WhatsApp.');
+      setError(x.needPhone);
       return;
     }
 
@@ -98,12 +178,12 @@ export default function NewListingPage() {
         data = {};
       }
       if (!res.ok) {
-        setError(data.error || 'Tangazo halikutumwa. Jaribu tena.');
+        setError(data.error || x.sendFailed);
       } else {
         setDone(true);
       }
     } catch {
-      setError('Tangazo halikutumwa. Angalia mtandao wako na ujaribu tena.');
+      setError(x.networkFailed);
     }
     setSubmitting(false);
   }
@@ -115,16 +195,14 @@ export default function NewListingPage() {
   if (status === 'unauthenticated') {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center">
-        <h1 className="font-display text-2xl font-bold mb-2">Tangaza kampuni yako</h1>
-        <p className="text-night/60 text-sm mb-6">
-          Ingia kwanza ili utangaze kampuni yako kwenye Soko. Ukimaliza utarudi hapa.
-        </p>
+        <h1 className="font-display text-2xl font-bold mb-2">{x.title}</h1>
+        <p className="text-night/60 text-sm mb-6">{x.loginIntro}</p>
         <div className="flex gap-3 justify-center">
-          <Link href="/login?callbackUrl=/services/new" className="btn btn-primary">
-            Ingia
+          <Link href="/login?callbackUrl=/services/new&return=/services/new" className="btn btn-primary">
+            {x.login}
           </Link>
           <Link href="/register" className="btn btn-outline">
-            Fungua akaunti
+            {x.register}
           </Link>
         </div>
       </div>
@@ -135,12 +213,10 @@ export default function NewListingPage() {
     return (
       <div className="max-w-md mx-auto px-4 py-16 text-center">
         <div className="text-5xl mb-4">✅</div>
-        <h1 className="font-display text-2xl font-bold mb-2">Imewasilishwa</h1>
-        <p className="text-night/60 text-sm mb-6">
-          Tutaikagua ndani ya masaa 24, na tutakutumia barua pepe tangazo likikubaliwa.
-        </p>
+        <h1 className="font-display text-2xl font-bold mb-2">{x.doneTitle}</h1>
+        <p className="text-night/60 text-sm mb-6">{x.doneBody}</p>
         <Link href="/" className="btn btn-primary">
-          Rudi Soko
+          {x.backToSoko}
         </Link>
       </div>
     );
@@ -148,10 +224,8 @@ export default function NewListingPage() {
 
   return (
     <div className="max-w-lg mx-auto px-4 py-8 pb-24">
-      <h1 className="font-display text-2xl font-bold text-night mb-1">Tangaza kampuni yako</h1>
-      <p className="text-night/60 text-sm mb-6">
-        Jaza maelezo haya machache. Tutayakagua kabla hayajaonekana kwa wateja.
-      </p>
+      <h1 className="font-display text-2xl font-bold text-night mb-1">{x.title}</h1>
+      <p className="text-night/60 text-sm mb-6">{x.formIntro}</p>
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {error && (
@@ -160,8 +234,8 @@ export default function NewListingPage() {
 
         {/* Banner */}
         <div>
-          <label className="label text-night font-semibold">Picha ya banner (hiari)</label>
-          <p className="text-xs text-night/50 mb-3">Picha moja inayotangaza kampuni yako.</p>
+          <label className="label text-night font-semibold">{x.bannerLabel}</label>
+          <p className="text-xs text-night/50 mb-3">{x.bannerHelp}</p>
           <label
             htmlFor="banner-photo"
             className="relative flex w-full h-40 items-center justify-center rounded-2xl border-2 border-dashed border-night/15 bg-white overflow-hidden cursor-pointer hover:border-market-400 transition"
@@ -174,12 +248,12 @@ export default function NewListingPage() {
                 <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M12 5v14M5 12h14" />
                 </svg>
-                <span className="text-xs font-medium">Ongeza picha</span>
+                <span className="text-xs font-medium">{x.addImage}</span>
               </span>
             )}
             {uploading && (
               <div className="absolute inset-0 bg-night/40 flex items-center justify-center text-white text-xs font-semibold">
-                Inapakiwa…
+                {x.uploading}
               </div>
             )}
             <input
@@ -195,7 +269,7 @@ export default function NewListingPage() {
 
         {/* Name */}
         <div>
-          <label className="label text-night font-semibold">Jina la kampuni</label>
+          <label className="label text-night font-semibold">{x.companyName}</label>
           <input
             className="input rounded-xl"
             value={form.name}
@@ -206,13 +280,13 @@ export default function NewListingPage() {
 
         {/* Category */}
         <div>
-          <label className="label text-night font-semibold">Aina ya huduma</label>
+          <label className="label text-night font-semibold">{x.serviceType}</label>
           <select
             className="input rounded-xl"
             value={form.category}
             onChange={(e) => setForm({ ...form, category: e.target.value })}
           >
-            <option value="">Chagua</option>
+            <option value="">{x.choose}</option>
             {categories.map((c) => (
               <option key={c} value={c}>
                 {c}
@@ -223,14 +297,14 @@ export default function NewListingPage() {
 
         {/* Description */}
         <div>
-          <label className="label text-night font-semibold">Maelezo mafupi</label>
+          <label className="label text-night font-semibold">{x.shortDesc}</label>
           <textarea
             className="input rounded-xl"
             rows={4}
             value={form.description}
             maxLength={MAX_DESC}
             onChange={(e) => setForm({ ...form, description: e.target.value })}
-            placeholder="Mfano: Tunapiga picha za harusi na bidhaa. Tunapatikana Dar es Salaam."
+            placeholder={x.descPlaceholder}
           />
           <p className="text-xs text-night/40 mt-1 text-right">
             {form.description.length} / {MAX_DESC}
@@ -239,7 +313,7 @@ export default function NewListingPage() {
 
         {/* Phone */}
         <div>
-          <label className="label text-night font-semibold">Namba ya WhatsApp</label>
+          <label className="label text-night font-semibold">{x.whatsapp}</label>
           <input
             type="tel"
             className="input rounded-xl"
@@ -251,28 +325,26 @@ export default function NewListingPage() {
 
         {/* Optional details */}
         <details className="rounded-xl border border-night/10 bg-white px-4 py-3">
-          <summary className="text-sm font-semibold text-night cursor-pointer">
-            Maelezo zaidi (hiari)
-          </summary>
+          <summary className="text-sm font-semibold text-night cursor-pointer">{x.moreDetails}</summary>
           <div className="space-y-4 mt-4">
             <div>
-              <label className="label text-night font-semibold">Eneo</label>
+              <label className="label text-night font-semibold">{x.area}</label>
               <input
                 className="input rounded-xl"
                 value={form.location}
                 maxLength={80}
                 onChange={(e) => setForm({ ...form, location: e.target.value })}
-                placeholder="Mfano: Kariakoo, Dar es Salaam"
+                placeholder={x.areaPlaceholder}
               />
             </div>
             <div>
-              <label className="label text-night font-semibold">Tovuti au Instagram</label>
+              <label className="label text-night font-semibold">{x.websiteLabel}</label>
               <input
                 className="input rounded-xl"
                 value={form.website}
                 maxLength={200}
                 onChange={(e) => setForm({ ...form, website: e.target.value })}
-                placeholder="Mfano: instagram.com/kampuni_yako"
+                placeholder={x.websitePlaceholder}
               />
             </div>
           </div>
@@ -282,12 +354,10 @@ export default function NewListingPage() {
           className="w-full bg-market-500 hover:bg-market-600 text-white font-semibold rounded-xl py-3.5 transition disabled:opacity-60"
           disabled={submitting || uploading}
         >
-          {submitting ? 'Inatuma…' : uploading ? 'Picha inapakiwa…' : 'Tuma tangazo'}
+          {submitting ? x.sending : uploading ? x.imageUploading : x.submit}
         </button>
 
-        <p className="text-xs text-night/40 text-center">
-          Soko haihakiki huduma za kampuni zilizotangazwa. Wateja wanashauriwa kuthibitisha wenyewe.
-        </p>
+        <p className="text-xs text-night/40 text-center">{x.disclaimer}</p>
       </form>
     </div>
   );

@@ -98,7 +98,7 @@ export async function POST(req: Request) {
   const userId = (session?.user as any)?.id;
   if (!userId) return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
 
-  const { productId, quantity: rawQuantity, deliveryOption, note } = await req.json();
+  const { productId, quantity: rawQuantity, deliveryOption, note, refCode } = await req.json();
   const quantity = Math.floor(Number(rawQuantity));
   if (!productId || !Number.isFinite(quantity) || quantity < 1) {
     return NextResponse.json({ error: 'Product and quantity are required.' }, { status: 400 });
@@ -122,6 +122,28 @@ export async function POST(req: Request) {
   const effectivePrice = getEffectivePrice(product.price, product.discountPercent);
   const totalPrice = effectivePrice * quantity;
 
+  // Affiliate referral: only recorded when the code belongs to a real, active
+  // affiliate who is neither the buyer nor the owner of the shop being bought from.
+  // A bad or missing code never blocks the order.
+  let referredByCode: string | null = null;
+  if (typeof refCode === 'string' && refCode.trim() && refCode.trim().length <= 32) {
+    try {
+      const affiliate = await prisma.affiliate.findUnique({
+        where: { code: refCode.trim().toUpperCase() },
+      });
+      if (
+        affiliate &&
+        affiliate.status === 'ACTIVE' &&
+        affiliate.userId !== userId &&
+        affiliate.userId !== product.business.ownerId
+      ) {
+        referredByCode = affiliate.code;
+      }
+    } catch (err) {
+      console.error('Referral lookup failed (order continues):', err);
+    }
+  }
+
   // Reserve the stock FIRST, in one atomic step. The database only lets this succeed
   // while enough stock is left, so two buyers can never take the same last items.
   const reserved = await prisma.product.updateMany({
@@ -144,6 +166,7 @@ export async function POST(req: Request) {
         totalPrice,
         deliveryOption: deliveryOption || 'CUSTOMER_PICKUP',
         note,
+        referredByCode,
         items: {
           create: [
             {

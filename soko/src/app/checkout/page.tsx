@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
@@ -6,6 +7,7 @@ import { useSession } from 'next-auth/react';
 import { useCart } from '@/components/CartContext';
 import Link from 'next/link';
 import { useTranslation } from '@/components/LanguageProvider';
+import { getStoredRefCode } from '@/components/RefCapture';
 
 const TEXT = {
   en: {
@@ -95,6 +97,7 @@ export default function CheckoutPage() {
     setInfo('');
 
     const placed: string[] = [];
+    const refCode = getStoredRefCode();
 
     try {
       for (const item of items) {
@@ -113,6 +116,7 @@ export default function CheckoutPage() {
               quantity: item.quantity,
               deliveryOption: deliveryMethod,
               note: finalNote,
+              refCode: refCode || undefined,
             }),
           });
         } catch {

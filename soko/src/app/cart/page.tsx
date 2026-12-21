@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState } from 'react';
@@ -7,6 +6,7 @@ import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { useCart } from '@/components/CartContext';
 import { useTranslation } from '@/components/LanguageProvider';
+import { getStoredRefCode } from '@/components/RefCapture';
 
 function formatTZS(n: number) {
   return 'TZS ' + Math.round(n).toLocaleString('en-US');
@@ -28,23 +28,29 @@ export default function CartPage() {
   async function checkout() {
     setError('');
     setPlacing(true);
-    const res = await fetch('/api/orders/checkout', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
-        deliveryOption: delivery,
-        note,
-      }),
-    });
-    const data = await res.json();
-    setPlacing(false);
-    if (!res.ok) {
-      setError(data.error || 'Could not place order.');
-      return;
+    try {
+      const res = await fetch('/api/orders/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: items.map((i) => ({ productId: i.productId, quantity: i.quantity })),
+          deliveryOption: delivery,
+          note,
+          refCode: getStoredRefCode() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'Could not place order.');
+        return;
+      }
+      clearCart();
+      setSuccess(t.cart.checkoutSuccess);
+    } catch {
+      setError('Could not place order. Check your connection and try again.');
+    } finally {
+      setPlacing(false);
     }
-    clearCart();
-    setSuccess(t.cart.checkoutSuccess);
   }
 
   if (!ready) return <div className="max-w-3xl mx-auto px-4 py-16 text-night/50">{t.product.loading}</div>;

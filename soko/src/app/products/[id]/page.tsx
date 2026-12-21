@@ -9,6 +9,7 @@ import { useTranslation } from '@/components/LanguageProvider';
 import { useCart } from '@/components/CartContext';
 import LocateShop from '@/components/LocateShop';
 import { getEffectivePrice, hasRealDiscount } from '@/lib/pricing';
+import { getStoredRefCode } from '@/components/RefCapture';
 
 function formatTZS(n: number) {
   return 'TZS ' + Math.round(n).toLocaleString('en-US');
@@ -97,18 +98,29 @@ export default function ProductPage() {
       return;
     }
     setPlacing(true);
-    const res = await fetch('/api/orders', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ productId: id, quantity, deliveryOption: delivery, note }),
-    });
-    const data = await res.json();
-    setPlacing(false);
-    if (!res.ok) {
-      setError(data.error || 'Could not place order.');
-      return;
+    try {
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          productId: id,
+          quantity,
+          deliveryOption: delivery,
+          note,
+          refCode: getStoredRefCode() || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(data.error || 'Could not place order.');
+        return;
+      }
+      setSuccess(t.product.orderSuccess);
+    } catch {
+      setError('Could not place order. Check your connection and try again.');
+    } finally {
+      setPlacing(false);
     }
-    setSuccess(t.product.orderSuccess);
   }
 
   function handleAddToCart() {

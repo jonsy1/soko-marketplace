@@ -69,7 +69,8 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     return NextResponse.json({ error: 'You do not have permission to edit this product.' }, { status: 403 });
   }
 
-  const { name, description, price, costPrice, quantity, imageUrl, categoryId, discountPercent } = await req.json();
+  const { name, description, price, costPrice, quantity, imageUrl, categoryId, discountPercent, commissionPercent } =
+    await req.json();
 
   if (!name || price === undefined || price === null || price === '') {
     return NextResponse.json({ error: 'Product name and price are required.' }, { status: 400 });
@@ -82,6 +83,24 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       return NextResponse.json({ error: 'Discount must be between 0 and 90%.' }, { status: 400 });
     }
     discountValue = d === 0 ? null : d;
+  }
+
+  // Affiliate commission: whole number from 3 to 10, or empty / 0 for none.
+  // If the field is not sent at all, the saved value stays as it is.
+  let commissionValue: number | null | undefined = undefined;
+  if (commissionPercent !== undefined) {
+    if (commissionPercent === null || commissionPercent === '' || Number(commissionPercent) === 0) {
+      commissionValue = null;
+    } else {
+      const c = Number(commissionPercent);
+      if (!Number.isInteger(c) || c < 3 || c > 10) {
+        return NextResponse.json(
+          { error: 'Affiliate commission must be a whole number from 3 to 10 percent.' },
+          { status: 400 }
+        );
+      }
+      commissionValue = c;
+    }
   }
 
   const oldFinalPrice: number = getEffectivePrice(existing.price, existing.discountPercent);
@@ -97,6 +116,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
       imageUrl: imageUrl || null,
       categoryId: categoryId || null,
       discountPercent: discountValue,
+      ...(commissionValue !== undefined ? { commissionPercent: commissionValue } : {}),
     },
   });
 

@@ -31,6 +31,7 @@ export default function EditProductPage() {
           imageUrl: p.imageUrl || '',
           categoryId: p.categoryId || '',
           discountPercent: p.discountPercent ?? '',
+          commissionPercent: p.commissionPercent ?? '',
         });
         setImagePreview(p.imageUrl || '');
       });
@@ -70,6 +71,16 @@ export default function EditProductPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
+
+    const c = form.commissionPercent;
+    if (c !== '' && c !== null && Number(c) !== 0) {
+      const n = Number(c);
+      if (!Number.isInteger(n) || n < 3 || n > 10) {
+        setError('Affiliate commission must be a whole number from 3 to 10, or empty for none.');
+        return;
+      }
+    }
+
     setLoading(true);
     const res = await fetch(`/api/products/${id}`, {
       method: 'PUT',
@@ -92,6 +103,14 @@ export default function EditProductPage() {
     form.discountPercent && Number(form.discountPercent) > 0
       ? Math.round(Number(form.price) * (1 - Number(form.discountPercent) / 100))
       : null;
+
+  const commissionNum = Number(form.commissionPercent);
+  const commissionValid =
+    form.commissionPercent !== '' && Number.isInteger(commissionNum) && commissionNum >= 3 && commissionNum <= 10;
+  const sample = 100000;
+  const sampleTotal = Math.round((sample * commissionNum) / 100);
+  const sampleAffiliate = Math.round(sampleTotal * 0.7);
+  const sampleSoko = sampleTotal - sampleAffiliate;
 
   return (
     <div className="max-w-lg mx-auto px-4 py-10">
@@ -161,6 +180,32 @@ export default function EditProductPage() {
               Buyers will pay{' '}
               <span className="font-bold text-clay-500">TZS {discountedPreview.toLocaleString()}</span>{' '}
               <span className="line-through text-night/40">TZS {Number(form.price).toLocaleString()}</span>
+            </p>
+          )}
+        </div>
+
+        {/* Affiliate commission - seller controlled */}
+        <div className="bg-market-50 rounded-xl p-4">
+          <label className="label">Affiliate commission % (optional)</label>
+          <input
+            type="number"
+            min={0}
+            max={10}
+            step={1}
+            className="input"
+            value={form.commissionPercent}
+            onChange={(e) => setForm({ ...form, commissionPercent: e.target.value })}
+            placeholder="3 to 10, or leave empty"
+          />
+          <p className="text-xs text-night/50 mt-1.5">
+            Affiliates share your product and earn when a sale is delivered. Leave empty if you do not want
+            affiliates to promote this product. You can change or remove it at any time.
+          </p>
+          {commissionValid && (
+            <p className="text-xs text-night/70 mt-2">
+              Example: on TZS {sample.toLocaleString()} sold, the commission is TZS{' '}
+              {sampleTotal.toLocaleString()} (the affiliate gets TZS {sampleAffiliate.toLocaleString()} and Soko
+              keeps TZS {sampleSoko.toLocaleString()}).
             </p>
           )}
         </div>

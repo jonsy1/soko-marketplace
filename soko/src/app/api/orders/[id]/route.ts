@@ -3,6 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { sendPushToUser } from '@/lib/push';
 import { sendEmail, orderStatusEmailForCustomer } from '@/lib/email';
+import { createCommissionForOrder, settleDueCommissions } from '@/lib/commission';
 
 const VALID_NEXT_STATUS: Record<string, string[]> = {
   NEW: ['CONFIRMED', 'CANCELLED'],
@@ -118,6 +119,7 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
 
     data.status = status;
     if (status === 'CANCELLED') data.cancellationReason = cancellationReason;
+    if (status === 'DELIVERED') data.deliveredAt = new Date();
   }
 
   if (paymentStatus) {
@@ -167,6 +169,18 @@ export async function PUT(req: Request, { params }: { params: { id: string } }) 
     }
   } else {
     updated = await prisma.order.update({ where: { id: params.id }, data });
+  }
+
+  // Affiliate commission. Never blocks or breaks the order update.
+  try {
+    if (status === 'DELIVERED') {
+      await createCommissionForOrder(params.id);
+    }
+    if (status) {
+      await settleDueCommissions();
+    }
+  } catch (err) {
+    console.error('Commission step failed (order is fine):', err);
   }
 
   if (status === 'CONFIRMED') {

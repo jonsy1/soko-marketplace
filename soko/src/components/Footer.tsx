@@ -17,6 +17,7 @@ const TEXT = {
     openShop: 'Open a shop',
     promote: 'Promote your products',
     advertise: 'Advertise your company',
+    affiliate: 'Affiliate program',
     contact: 'Contact us',
     about: 'About us',
     terms: 'Terms of Service',
@@ -36,6 +37,7 @@ const TEXT = {
     openShop: 'Fungua duka',
     promote: 'Tangaza bidhaa zako',
     advertise: 'Tangaza kampuni yako',
+    affiliate: 'Mpango wa Affiliate',
     contact: 'Wasiliana nasi',
     about: 'Kuhusu sisi',
     terms: 'Masharti ya Huduma',
@@ -79,6 +81,7 @@ export default function Footer() {
     { href: '/register-business', label: x.openShop },
     { href: '/dashboard/business/billing', label: x.promote },
     { href: '/services/new', label: x.advertise },
+    { href: '/affiliate', label: x.affiliate },
   ];
 
   const helpLinks: LinkItem[] = [

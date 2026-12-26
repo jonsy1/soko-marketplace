@@ -27,6 +27,7 @@ const EXTRA = {
     privacy: 'Privacy Policy',
     about: 'About Us',
     contact: 'Contact Us',
+    affiliate: 'Affiliate',
   },
   sw: {
     searchPlaceholder: 'Tafuta bidhaa...',
@@ -41,6 +42,7 @@ const EXTRA = {
     privacy: 'Sera ya Faragha',
     about: 'Kuhusu Sisi',
     contact: 'Wasiliana Nasi',
+    affiliate: 'Affiliate',
   },
 };
 
@@ -138,6 +140,9 @@ export default function NavbarClient({
           </Link>
           <Link href="/categories" className="hover:text-market-500 transition-colors">
             {t.nav.categories}
+          </Link>
+          <Link href="/affiliate" className="text-[#F97316] font-semibold hover:brightness-90 transition">
+            {x.affiliate}
           </Link>
           {role === 'BUSINESS' && (
             <Link href="/dashboard/business" className="hover:text-market-500 transition-colors">
@@ -338,6 +343,12 @@ export default function NavbarClient({
                 <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="9" /><path d="M14.5 9.5L13 13l-3.5 1.5L11 11l3.5-1.5z" /></svg>
               </span>
               {t.nav.categories}
+            </Link>
+            <Link href="/affiliate" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-market-50 transition text-night font-medium">
+              <span className="w-9 h-9 rounded-full bg-[#F97316]/10 text-[#F97316] flex items-center justify-center shrink-0">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" /></svg>
+              </span>
+              {x.affiliate}
             </Link>
             {role === 'BUSINESS' && (
               <Link href="/dashboard/business" onClick={handleLinkClick} className="flex items-center gap-3 px-3 py-3 rounded-xl hover:bg-market-50 transition text-night font-medium">

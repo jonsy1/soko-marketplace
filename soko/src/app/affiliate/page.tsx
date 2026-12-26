@@ -16,7 +16,7 @@ const TEXT = {
       'When someone orders through your link and the order is delivered, you earn a commission.',
       'Cancelled orders earn no commission.',
     ],
-    soon: 'Commission tracking and payouts are being built. Your code is saved now, so you are ready when they start.',
+    soon: 'Withdrawals are not available yet.',
     join: 'Join the affiliate programme',
     joining: 'Joining…',
     yourCode: 'Your code',
@@ -32,6 +32,13 @@ const TEXT = {
     loading: 'Loading…',
     tip: 'Tip: you can add ?ref=YOURCODE to the end of any Soko page link.',
     back: '← My Account',
+    earnings: 'Your earnings',
+    pending: 'Pending',
+    available: 'Available',
+    pendingNote: 'A commission waits at least 7 days, and until the seller has enough balance.',
+    recent: 'Recent commissions',
+    none: 'No commissions yet.',
+    statuses: { PENDING: 'Pending', AVAILABLE: 'Available', PAID: 'Paid', CANCELLED: 'Cancelled' },
   },
   sw: {
     title: 'Soko Affiliate',
@@ -43,7 +50,7 @@ const TEXT = {
       'Mtu akiagiza kupitia kiungo chako na oda ikawasilishwa, unapata kamisheni.',
       'Oda zilizoghairiwa hazina kamisheni.',
     ],
-    soon: 'Ufuatiliaji wa kamisheni na malipo unajengwa. Kodi yako imehifadhiwa sasa, kwa hiyo utakuwa tayari yakianza.',
+    soon: 'Kutoa pesa bado hakujaanza.',
     join: 'Jiunge na mpango wa affiliate',
     joining: 'Inajiunga…',
     yourCode: 'Kodi yako',
@@ -59,16 +66,33 @@ const TEXT = {
     loading: 'Inapakia…',
     tip: 'Kidokezo: unaweza kuongeza ?ref=KODIYAKO mwishoni mwa kiungo cha ukurasa wowote wa Soko.',
     back: '← Akaunti Yangu',
+    earnings: 'Mapato yako',
+    pending: 'Inasubiri',
+    available: 'Iliyo tayari',
+    pendingNote: 'Kamisheni inasubiri angalau siku 7, na hadi muuzaji awe na salio la kutosha.',
+    recent: 'Kamisheni za karibuni',
+    none: 'Bado huna kamisheni.',
+    statuses: { PENDING: 'Inasubiri', AVAILABLE: 'Iliyo tayari', PAID: 'Imelipwa', CANCELLED: 'Imeghairiwa' },
   },
 };
 
 type Aff = { code: string; status: 'ACTIVE' | 'BLOCKED' } | null;
 
+type Stats = {
+  pending: number;
+  available: number;
+  recent: { id: string; status: string; affiliateAmount: number; createdAt: string }[];
+} | null;
+
+const money = (n: number) => `TZS ${Math.round(n).toLocaleString('en-US')}`;
+
 export default function AffiliatePage() {
   const { status } = useSession();
   const { lang } = useTranslation();
   const x = TEXT[lang];
+  const statusLabels: Record<string, string> = x.statuses;
   const [affiliate, setAffiliate] = useState<Aff>(null);
+  const [stats, setStats] = useState<Stats>(null);
   const [loading, setLoading] = useState(true);
   const [joining, setJoining] = useState(false);
   const [error, setError] = useState('');
@@ -80,8 +104,12 @@ export default function AffiliatePage() {
       return;
     }
     fetch('/api/affiliate')
-      .then((r) => r.json())
-      .then((d) => setAffiliate(d.affiliate || null))
+      .then(async (r) => {
+        if (!r.ok) throw new Error('load failed');
+        const d = await r.json();
+        setAffiliate(d.affiliate || null);
+        setStats(d.stats || null);
+      })
       .catch(() => setError(x.error))
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -167,6 +195,40 @@ export default function AffiliatePage() {
             </button>
           </div>
           <p className="text-xs text-night/50">{x.tip}</p>
+        </div>
+      )}
+
+      {affiliate && stats && (
+        <div className="mt-6">
+          <h2 className="font-semibold text-night mb-2">{x.earnings}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="card p-4">
+              <p className="text-xs text-night/50 uppercase font-semibold mb-1">{x.pending}</p>
+              <p className="font-display text-xl font-bold text-[#F97316]">{money(stats.pending)}</p>
+            </div>
+            <div className="card p-4">
+              <p className="text-xs text-night/50 uppercase font-semibold mb-1">{x.available}</p>
+              <p className="font-display text-xl font-bold text-teal-600">{money(stats.available)}</p>
+            </div>
+          </div>
+          <p className="text-xs text-night/50 mt-2">{x.pendingNote}</p>
+
+          <h2 className="font-semibold text-night mt-5 mb-2">{x.recent}</h2>
+          {stats.recent.length === 0 ? (
+            <p className="text-sm text-night/50">{x.none}</p>
+          ) : (
+            <ul className="card divide-y divide-night/10">
+              {stats.recent.map((c) => (
+                <li key={c.id} className="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <div>
+                    <p className="font-semibold text-night">{money(c.affiliateAmount)}</p>
+                    <p className="text-xs text-night/50">{new Date(c.createdAt).toLocaleDateString('en-GB')}</p>
+                  </div>
+                  <span className="text-xs font-semibold text-night/70">{statusLabels[c.status] || c.status}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
 

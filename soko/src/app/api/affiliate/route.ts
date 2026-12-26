@@ -18,12 +18,41 @@ export async function GET() {
   const userId = (session?.user as any)?.id;
   if (!userId) return NextResponse.json({ error: 'You must be logged in.' }, { status: 401 });
 
-  const affiliate = await prisma.affiliate.findUnique({
+  const found = await prisma.affiliate.findUnique({
     where: { userId },
-    select: { code: true, status: true, payoutPhone: true, createdAt: true },
+    select: { id: true, code: true, status: true, payoutPhone: true, createdAt: true },
+  });
+  if (!found) return NextResponse.json({ affiliate: null, stats: null });
+
+  const { id, ...affiliate } = found;
+
+  const grouped = await prisma.commission.groupBy({
+    by: ['status'],
+    where: { affiliateId: id },
+    _sum: { affiliateAmount: true },
   });
 
-  return NextResponse.json({ affiliate });
+  const recent = await prisma.commission.findMany({
+    where: { affiliateId: id },
+    orderBy: { createdAt: 'desc' },
+    take: 10,
+    select: { id: true, status: true, affiliateAmount: true, createdAt: true, availableAt: true },
+  });
+
+  const clicks = await prisma.affiliateClick.count({ where: { affiliateId: id } });
+
+  const sum = (status: string) =>
+    grouped.find((g) => String(g.status) === status)?._sum.affiliateAmount ?? 0;
+
+  return NextResponse.json({
+    affiliate,
+    stats: {
+      pending: sum('PENDING'),
+      available: sum('AVAILABLE'),
+      clicks,
+      recent,
+    },
+  });
 }
 
 export async function POST() {

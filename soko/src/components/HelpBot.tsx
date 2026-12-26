@@ -102,6 +102,15 @@ const BUYER: Item[] = [
     href: '/nearby',
     link: { en: 'Find a shop', sw: 'Tafuta duka' },
   },
+  {
+    q: { en: 'How does the affiliate program work?', sw: 'Mpango wa Affiliate unafanyaje kazi?' },
+    a: {
+      en: 'Log in and open the Affiliate page to get your code and link, then share it. The code is remembered for 30 days. Commission is recorded when an order is delivered and waits 7 days. Withdrawals are not available yet.',
+      sw: 'Ingia kwenye akaunti na ufungue ukurasa wa Affiliate kupata kodi na kiungo chako, kisha ukishiriki. Kodi inakumbukwa kwa siku 30. Kamisheni inarekodiwa oda ikiwasilishwa na inasubiri siku 7. Kutoa pesa bado hakujaanza.',
+    },
+    href: '/affiliate',
+    link: { en: 'Get my link', sw: 'Pata kiungo changu' },
+  },
 ];
 
 const SELLER: Item[] = [
@@ -167,6 +176,15 @@ const SELLER: Item[] = [
     },
     href: '/services/new',
     link: { en: 'Advertise my company', sw: 'Tangaza kampuni yangu' },
+  },
+  {
+    q: { en: 'How does affiliate commission affect me?', sw: 'Kamisheni ya Affiliate inanihusu vipi?' },
+    a: {
+      en: 'Edit a product to set a commission of 3 to 10 percent. When an affiliate sale is delivered, the commission is taken from your Soko wallet after 7 days. If your balance is too low, it stays pending.',
+      sw: 'Hariri bidhaa ili uweke kamisheni ya asilimia 3 hadi 10. Mauzo ya affiliate yakiwasilishwa, kamisheni inakatwa kwenye salio lako la Soko baada ya siku 7. Salio likiwa halitoshi, inabaki inasubiri.',
+    },
+    href: '/dashboard/business/wallet',
+    link: { en: 'My wallet', sw: 'Salio langu' },
   },
 ];
 

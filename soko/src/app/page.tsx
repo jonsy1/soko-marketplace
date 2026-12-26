@@ -6,6 +6,7 @@ import { useTranslation } from '@/components/LanguageProvider';
 import { ProductGridSkeleton } from '@/components/Skeleton';
 import HeroSlider from '@/components/HeroSlider';
 import HomeShortcuts from '@/components/HomeShortcuts';
+import AffiliateBanner from '@/components/AffiliateBanner';
 
 // Dynamic imports
 const ProductCard = dynamic(() => import('@/components/ProductCard'), {
@@ -116,6 +117,9 @@ function HomeContent() {
       <div className="max-w-6xl mx-auto px-4 pt-4">
         <HeroSlider />
       </div>
+
+      {/* AFFILIATE BANNER */}
+      <AffiliateBanner />
 
       {/* SHORTCUT CARDS: Buyer Tools, Shops Near You, Company Services */}
       <HomeShortcuts />

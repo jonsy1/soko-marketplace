@@ -33,6 +33,7 @@ const TEXT = {
     tip: 'Tip: you can add ?ref=YOURCODE to the end of any Soko page link.',
     back: '← My Account',
     earnings: 'Your earnings',
+    clicks: 'Link clicks',
     pending: 'Pending',
     available: 'Available',
     pendingNote: 'A commission waits at least 7 days, and until the seller has enough balance.',
@@ -67,6 +68,7 @@ const TEXT = {
     tip: 'Kidokezo: unaweza kuongeza ?ref=KODIYAKO mwishoni mwa kiungo cha ukurasa wowote wa Soko.',
     back: '← Akaunti Yangu',
     earnings: 'Mapato yako',
+    clicks: 'Mibofyo ya kiungo',
     pending: 'Inasubiri',
     available: 'Iliyo tayari',
     pendingNote: 'Kamisheni inasubiri angalau siku 7, na hadi muuzaji awe na salio la kutosha.',
@@ -81,6 +83,7 @@ type Aff = { code: string; status: 'ACTIVE' | 'BLOCKED' } | null;
 type Stats = {
   pending: number;
   available: number;
+  clicks: number;
   recent: { id: string; status: string; affiliateAmount: number; createdAt: string }[];
 } | null;
 
@@ -210,6 +213,10 @@ export default function AffiliatePage() {
               <p className="text-xs text-night/50 uppercase font-semibold mb-1">{x.available}</p>
               <p className="font-display text-xl font-bold text-teal-600">{money(stats.available)}</p>
             </div>
+          </div>
+          <div className="card p-4 mt-3">
+            <p className="text-xs text-night/50 uppercase font-semibold mb-1">{x.clicks}</p>
+            <p className="font-display text-xl font-bold text-night">{stats.clicks}</p>
           </div>
           <p className="text-xs text-night/50 mt-2">{x.pendingNote}</p>
 

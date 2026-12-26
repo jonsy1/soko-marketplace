@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/components/LanguageProvider';
 
-type Role = 'buyer' | 'seller';
+type Role = 'buyer' | 'seller' | 'affiliate';
 type L = { en: string; sw: string };
 type Item = { q: L; a: L; href?: string; link?: L };
 
@@ -16,11 +16,13 @@ const UI = {
     open: 'Help',
     close: 'Close',
     title: 'Soko Guide',
-    welcome: 'Welcome to Soko! Are you a buyer or a seller?',
+    welcome: 'Welcome to Soko! What would you like to do?',
     buyer: 'I want to buy',
     seller: 'I want to sell',
+    affiliate: 'I want to be an Affiliate',
     pickBuyer: 'Great! What would you like to know as a buyer?',
     pickSeller: 'Great! What would you like to know as a seller?',
+    pickAffiliate: 'Great! What would you like to know as an affiliate?',
     back: 'Back to questions',
     change: 'Change my answer',
     go: 'Open page',
@@ -29,11 +31,13 @@ const UI = {
     open: 'Msaada',
     close: 'Funga',
     title: 'Mwongozo wa Soko',
-    welcome: 'Karibu Soko! Wewe ni mnunuzi au muuzaji?',
+    welcome: 'Karibu Soko! Ungependa kufanya nini?',
     buyer: 'Nataka kununua',
     seller: 'Nataka kuuza',
+    affiliate: 'Nataka kuwa Affiliate',
     pickBuyer: 'Vizuri! Ungependa kujua nini kama mnunuzi?',
     pickSeller: 'Vizuri! Ungependa kujua nini kama muuzaji?',
+    pickAffiliate: 'Vizuri! Ungependa kujua nini kama affiliate?',
     back: 'Rudi kwenye maswali',
     change: 'Badilisha jibu langu',
     go: 'Fungua ukurasa',
@@ -101,15 +105,6 @@ const BUYER: Item[] = [
     },
     href: '/nearby',
     link: { en: 'Find a shop', sw: 'Tafuta duka' },
-  },
-  {
-    q: { en: 'How does the affiliate program work?', sw: 'Mpango wa Affiliate unafanyaje kazi?' },
-    a: {
-      en: 'Log in and open the Affiliate page to get your code and link, then share it. The code is remembered for 30 days. Commission is recorded when an order is delivered and waits 7 days. Withdrawals are not available yet.',
-      sw: 'Ingia kwenye akaunti na ufungue ukurasa wa Affiliate kupata kodi na kiungo chako, kisha ukishiriki. Kodi inakumbukwa kwa siku 30. Kamisheni inarekodiwa oda ikiwasilishwa na inasubiri siku 7. Kutoa pesa bado hakujaanza.',
-    },
-    href: '/affiliate',
-    link: { en: 'Get my link', sw: 'Pata kiungo changu' },
   },
 ];
 
@@ -188,6 +183,32 @@ const SELLER: Item[] = [
   },
 ];
 
+const AFFILIATE: Item[] = [
+  {
+    q: { en: 'How do I get my link?', sw: 'Ninapataje kiungo changu?' },
+    a: {
+      en: 'Log in and open the Affiliate page. You will see your code and link. Copy the link and share it on WhatsApp, Instagram or anywhere else.',
+      sw: 'Ingia kwenye akaunti na ufungue ukurasa wa Affiliate. Utaona kodi na kiungo chako. Nakili kiungo na ukishiriki WhatsApp, Instagram au kwingine.',
+    },
+    href: '/affiliate',
+    link: { en: 'Get my link', sw: 'Pata kiungo changu' },
+  },
+  {
+    q: { en: 'How do I earn commission?', sw: 'Ninapataje kamisheni?' },
+    a: {
+      en: 'Your code is remembered for 30 days after someone opens your link. Commission is recorded when the order is delivered, then waits 7 days. You receive 70 percent of the commission the seller set.',
+      sw: 'Kodi yako inakumbukwa kwa siku 30 baada ya mtu kufungua kiungo chako. Kamisheni inarekodiwa oda ikiwasilishwa, kisha inasubiri siku 7. Unapata asilimia 70 ya kamisheni aliyoweka muuzaji.',
+    },
+  },
+  {
+    q: { en: 'When can I withdraw?', sw: 'Nitatoa pesa lini?' },
+    a: {
+      en: 'Withdrawals are not available yet.',
+      sw: 'Kutoa pesa bado hakujaanza.',
+    },
+  },
+];
+
 export default function HelpBot() {
   const { lang } = useTranslation();
   const pathname = usePathname();
@@ -199,7 +220,7 @@ export default function HelpBot() {
   useEffect(() => {
     try {
       const saved = window.localStorage.getItem(ROLE_KEY);
-      if (saved === 'buyer' || saved === 'seller') setRole(saved);
+      if (saved === 'buyer' || saved === 'seller' || saved === 'affiliate') setRole(saved);
     } catch {}
   }, []);
 
@@ -222,8 +243,9 @@ export default function HelpBot() {
   // Not shown on seller/admin dashboards or during checkout.
   if (pathname?.startsWith('/dashboard') || pathname?.startsWith('/checkout')) return null;
 
-  const items = role === 'seller' ? SELLER : BUYER;
+  const items = role === 'seller' ? SELLER : role === 'affiliate' ? AFFILIATE : BUYER;
   const current = picked !== null ? items[picked] : null;
+  const pickText = role === 'seller' ? t.pickSeller : role === 'affiliate' ? t.pickAffiliate : t.pickBuyer;
 
   if (!open) {
     return (
@@ -265,13 +287,16 @@ export default function HelpBot() {
               <button onClick={() => chooseRole('seller')} className="w-full rounded-xl bg-[#F97316] text-white text-sm font-semibold py-3 hover:opacity-90 transition">
                 {t.seller}
               </button>
+              <button onClick={() => chooseRole('affiliate')} className="w-full rounded-xl border-2 border-[#F97316] text-[#F97316] text-sm font-semibold py-3 hover:bg-[#F97316]/10 transition">
+                {t.affiliate}
+              </button>
             </div>
           </div>
         )}
 
         {role !== null && current === null && (
           <div>
-            <p className="text-sm text-night mb-3">{role === 'seller' ? t.pickSeller : t.pickBuyer}</p>
+            <p className="text-sm text-night mb-3">{pickText}</p>
             <div className="grid gap-2">
               {items.map((it, i) => (
                 <button
@@ -282,6 +307,11 @@ export default function HelpBot() {
                   {it.q[lang]}
                 </button>
               ))}
+              {role !== 'affiliate' && (
+                <button onClick={() => chooseRole('affiliate')} className="w-full rounded-xl border-2 border-[#F97316] text-[#F97316] text-sm font-semibold py-2.5 hover:bg-[#F97316]/10 transition">
+                  {t.affiliate}
+                </button>
+              )}
             </div>
             <button onClick={resetRole} className="mt-4 text-xs text-night/50 hover:text-night underline">
               {t.change}

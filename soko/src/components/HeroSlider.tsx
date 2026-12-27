@@ -2,32 +2,49 @@
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
 
-const WELCOME_SLIDE: any = {
-  id: 'demo-welcome',
-  kind: 'info',
-  title: 'Welcome to Soko',
-  subtitle: 'Discover products from Tanzanian sellers',
-  badge: 'Soko',
-  ctaText: 'Browse categories',
-  ctaLink: '/categories',
-  emoji: '🛍️',
-};
-
-// Always shown as the last slide, so sellers keep seeing that the space is for sale.
-const SELLER_AD_SLIDE: any = {
-  id: 'demo-sell',
-  kind: 'ad',
-  title: 'Your product could be here',
-  subtitle: 'Feature a product and it appears on this banner for every visitor.',
-  badge: 'For sellers',
-  ctaText: 'Promote your product',
-  ctaLink: '/dashboard/business/billing',
-  emoji: '📣',
+const TEXT = {
+  en: {
+    welcomeTitle: 'Welcome to Soko',
+    welcomeSubtitle: 'Discover products from Tanzanian sellers',
+    browse: 'Browse categories',
+    adTitle: 'Your product here',
+    adSubtitle: 'Show it to every visitor on this banner.',
+    adBadge: 'For sellers',
+    promote: 'Promote product',
+    from: 'From',
+    seller: 'Soko Seller',
+    featured: 'Featured',
+    view: 'View Product',
+    loading: 'Loading...',
+    previous: 'Previous slide',
+    next: 'Next slide',
+    goTo: 'Go to slide',
+  },
+  sw: {
+    welcomeTitle: 'Karibu Soko',
+    welcomeSubtitle: 'Gundua bidhaa za wauzaji wa Tanzania',
+    browse: 'Angalia kategoria',
+    adTitle: 'Bidhaa yako hapa',
+    adSubtitle: 'Ionyeshe kwa kila mgeni kwenye bango hili.',
+    adBadge: 'Kwa wauzaji',
+    promote: 'Tangaza bidhaa',
+    from: 'Kutoka',
+    seller: 'Muuzaji wa Soko',
+    featured: 'Maalum',
+    view: 'Angalia bidhaa',
+    loading: 'Inapakia...',
+    previous: 'Slaidi iliyopita',
+    next: 'Slaidi inayofuata',
+    goTo: 'Nenda slaidi ya',
+  },
 };
 
 export default function HeroSlider() {
-  const [slides, setSlides] = useState<any[]>([]);
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
+  const [products, setProducts] = useState<any[]>([]);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -37,31 +54,50 @@ export default function HeroSlider() {
   useEffect(() => {
     fetch('/api/products?hero=1')
       .then((r) => r.json())
-      .then((data) => {
-        const products = Array.isArray(data) ? data : [];
-        if (products.length === 0) {
-          setSlides([WELCOME_SLIDE, SELLER_AD_SLIDE]);
-        } else {
-          const heroSlides = products.map((product: any) => ({
-            id: product.id,
-            kind: 'product',
-            title: product.name,
-            subtitle: `From ${product.business?.name || 'Soko Seller'}`,
-            image: product.imageUrl,
-            ctaText: 'View Product',
-            ctaLink: `/product/${product.id}`,
-            badge: product.category?.name || 'Featured',
-            price: product.price,
-          }));
-          setSlides([...heroSlides, SELLER_AD_SLIDE]);
-        }
-        setLoading(false);
-      })
-      .catch(() => {
-        setSlides([WELCOME_SLIDE, SELLER_AD_SLIDE]);
-        setLoading(false);
-      });
+      .then((data) => setProducts(Array.isArray(data) ? data : []))
+      .catch(() => setProducts([]))
+      .finally(() => setLoading(false));
   }, []);
+
+  // Built on every render so the text follows the chosen language.
+  const welcomeSlide: any = {
+    id: 'demo-welcome',
+    kind: 'info',
+    title: x.welcomeTitle,
+    subtitle: x.welcomeSubtitle,
+    badge: 'Soko',
+    ctaText: x.browse,
+    ctaLink: '/categories',
+    emoji: '🛍️',
+  };
+
+  // Always shown as the last slide, so sellers keep seeing that the space is for sale.
+  const sellerAdSlide: any = {
+    id: 'demo-sell',
+    kind: 'ad',
+    title: x.adTitle,
+    subtitle: x.adSubtitle,
+    badge: x.adBadge,
+    ctaText: x.promote,
+    ctaLink: '/dashboard/business/billing',
+    emoji: '📣',
+  };
+
+  const productSlides = products.map((product: any) => ({
+    id: product.id,
+    kind: 'product',
+    title: product.name,
+    subtitle: `${x.from} ${product.business?.name || x.seller}`,
+    image: product.imageUrl,
+    ctaText: x.view,
+    ctaLink: `/product/${product.id}`,
+    badge: product.category?.name || x.featured,
+    price: product.price,
+  }));
+
+  const slides: any[] = productSlides.length
+    ? [...productSlides, sellerAdSlide]
+    : [welcomeSlide, sellerAdSlide];
 
   // Auto play
   useEffect(() => {
@@ -98,7 +134,7 @@ export default function HeroSlider() {
   if (loading) {
     return (
       <div className="relative overflow-hidden rounded-3xl h-[240px] md:h-[300px] bg-market-100 animate-pulse flex items-center justify-center">
-        <p className="text-market-600/50">Loading...</p>
+        <p className="text-market-600/50">{x.loading}</p>
       </div>
     );
   }
@@ -122,7 +158,7 @@ export default function HeroSlider() {
 
             {/* Right side: product photo in a rounded panel, or a big symbol on demo slides */}
             {slide.kind === 'product' ? (
-              <div className="absolute right-0 top-0 h-full w-[44%] md:w-[42%] rounded-l-[80px] overflow-hidden border-l-[6px] border-[#F0602E] bg-white">
+              <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] rounded-l-[48px] md:rounded-l-[80px] overflow-hidden border-l-[6px] border-[#F0602E] bg-white">
                 {slide.image && (
                   <div
                     className="absolute inset-0 bg-cover bg-center"
@@ -131,21 +167,21 @@ export default function HeroSlider() {
                 )}
               </div>
             ) : (
-              <div className="absolute right-0 top-0 h-full w-[44%] md:w-[42%] flex items-center justify-center rounded-l-[80px] bg-white/10 border-l-[6px] border-[#F0602E]">
-                <span className="text-7xl md:text-9xl">{slide.emoji}</span>
+              <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] flex items-center justify-center rounded-l-[48px] md:rounded-l-[80px] bg-white/10 border-l-[6px] border-[#F0602E]">
+                <span className="text-5xl md:text-9xl">{slide.emoji}</span>
               </div>
             )}
 
             {/* Text */}
             <div className="relative h-full flex items-center pl-12 pr-4 md:pl-20 md:pr-10">
-              <div className="max-w-[54%] md:max-w-[52%]">
+              <div className="max-w-[70%] md:max-w-[52%]">
                 {slide.badge && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold mb-2 bg-[#F0602E] text-white">
                     ⚡ {slide.badge}
                   </span>
                 )}
 
-                <h1 className="font-display font-bold text-2xl md:text-5xl text-white leading-tight line-clamp-2">
+                <h1 className="font-display font-bold text-xl md:text-5xl text-white leading-tight line-clamp-2">
                   {slide.title}
                 </h1>
 
@@ -155,12 +191,12 @@ export default function HeroSlider() {
 
                 <Link
                   href={slide.ctaLink}
-                  className="inline-flex items-center gap-2 mt-4 px-5 py-2.5 bg-[#F0602E] hover:bg-[#D9501F] text-white text-sm md:text-base font-bold rounded-full transition-all hover:scale-[1.03] shadow-lg"
+                  className="inline-flex items-center gap-1.5 md:gap-2 mt-3 md:mt-4 px-4 py-2 md:px-5 md:py-2.5 bg-[#F0602E] hover:bg-[#D9501F] text-white text-xs md:text-base font-bold rounded-full whitespace-nowrap transition-all hover:scale-[1.03] shadow-lg"
                 >
                   {slide.price !== undefined && slide.price !== null
                     ? `TZS ${Number(slide.price).toLocaleString()}`
                     : slide.ctaText}
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                     <path d="M5 12h14M12 5l7 7-7 7" />
                   </svg>
                 </Link>
@@ -172,7 +208,7 @@ export default function HeroSlider() {
         {/* Dots + arrows */}
         {slides.length > 1 && (
           <>
-            <div className="absolute bottom-4 left-12 md:left-20 flex gap-2 z-10">
+            <div className="absolute bottom-3 left-12 md:left-20 flex gap-2 z-10">
               {slides.map((_, index) => (
                 <button
                   key={index}
@@ -180,7 +216,7 @@ export default function HeroSlider() {
                   className={`h-2 rounded-full transition-all ${
                     index === currentSlide ? 'w-6 bg-white' : 'w-2 bg-white/50 hover:bg-white/70'
                   }`}
-                  aria-label={`Go to slide ${index + 1}`}
+                  aria-label={`${x.goTo} ${index + 1}`}
                 />
               ))}
             </div>
@@ -188,7 +224,7 @@ export default function HeroSlider() {
             <button
               onClick={goToPrev}
               className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-night/80 hover:bg-night transition flex items-center justify-center text-white z-10 shadow-md"
-              aria-label="Previous slide"
+              aria-label={x.previous}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M15 18l-6-6 6-6" />
@@ -198,7 +234,7 @@ export default function HeroSlider() {
             <button
               onClick={goToNext}
               className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-night/80 hover:bg-night transition flex items-center justify-center text-white z-10 shadow-md"
-              aria-label="Next slide"
+              aria-label={x.next}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                 <path d="M9 18l6-6-6-6" />

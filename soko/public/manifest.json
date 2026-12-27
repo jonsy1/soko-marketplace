@@ -1,9 +1,12 @@
 {
+  "id": "/",
   "name": "Soko Marketplace",
   "short_name": "Soko",
   "description": "One search. Every shop. Find any product from any business across Tanzania.",
   "start_url": "/",
   "display": "standalone",
+  "orientation": "any",
+  "categories": ["shopping", "business"],
   "background_color": "#FFFFFF",
   "theme_color": "#2F6FED",
   "icons": [

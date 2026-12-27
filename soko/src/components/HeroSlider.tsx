@@ -158,7 +158,7 @@ export default function HeroSlider() {
 
             {/* Right side: product photo in a rounded panel, or a big symbol on demo slides */}
             {slide.kind === 'product' ? (
-              <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] rounded-l-[48px] md:rounded-l-[80px] overflow-hidden border-l-[6px] border-[#F0602E] bg-white">
+              <div className="absolute right-0 top-0 h-full w-[40%] md:w-[42%] rounded-l-[48px] md:rounded-l-[80px] overflow-hidden border-l-[6px] border-[#F0602E] bg-white">
                 {slide.image && (
                   <div
                     className="absolute inset-0 bg-cover bg-center"
@@ -167,14 +167,14 @@ export default function HeroSlider() {
                 )}
               </div>
             ) : (
-              <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] flex items-center justify-center rounded-l-[48px] md:rounded-l-[80px] bg-white/10 border-l-[6px] border-[#F0602E]">
-                <span className="text-5xl md:text-9xl">{slide.emoji}</span>
+              <div className="absolute right-0 top-0 h-full w-[40%] md:w-[42%] flex items-center justify-center rounded-l-[48px] md:rounded-l-[80px] bg-white/10 border-l-[6px] border-[#F0602E]">
+                <span className="text-6xl md:text-9xl">{slide.emoji}</span>
               </div>
             )}
 
             {/* Text */}
             <div className="relative h-full flex items-center pl-12 pr-4 md:pl-20 md:pr-10">
-              <div className="max-w-[70%] md:max-w-[52%]">
+              <div className="max-w-[56%] md:max-w-[52%]">
                 {slide.badge && (
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold mb-2 bg-[#F0602E] text-white">
                     ⚡ {slide.badge}
@@ -191,7 +191,7 @@ export default function HeroSlider() {
 
                 <Link
                   href={slide.ctaLink}
-                  className="inline-flex items-center gap-1.5 md:gap-2 mt-3 md:mt-4 px-4 py-2 md:px-5 md:py-2.5 bg-[#F0602E] hover:bg-[#D9501F] text-white text-xs md:text-base font-bold rounded-full whitespace-nowrap transition-all hover:scale-[1.03] shadow-lg"
+                  className="inline-flex items-center gap-1 md:gap-2 mt-3 md:mt-4 px-3 py-2 md:px-5 md:py-2.5 bg-[#F0602E] hover:bg-[#D9501F] text-white text-xs md:text-base font-bold rounded-full whitespace-nowrap transition-all hover:scale-[1.03] shadow-lg"
                 >
                   {slide.price !== undefined && slide.price !== null
                     ? `TZS ${Number(slide.price).toLocaleString()}`

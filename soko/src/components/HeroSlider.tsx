@@ -131,23 +131,9 @@ export default function HeroSlider() {
     setIsAutoPlaying(true);
   };
 
-  const ctaClass =
-    'inline-flex items-center gap-1.5 md:gap-2 px-4 py-2 md:px-5 md:py-2.5 bg-[#F0602E] hover:bg-[#D9501F] text-white text-xs md:text-base font-bold rounded-full whitespace-nowrap transition-all hover:scale-[1.03] shadow-lg';
-
-  const ctaContent = (slide: any) => (
-    <>
-      {slide.price !== undefined && slide.price !== null
-        ? `TZS ${Number(slide.price).toLocaleString()}`
-        : slide.ctaText}
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-        <path d="M5 12h14M12 5l7 7-7 7" />
-      </svg>
-    </>
-  );
-
   if (loading) {
     return (
-      <div className="relative overflow-hidden rounded-3xl h-[340px] md:h-[300px] bg-market-100 animate-pulse flex items-center justify-center">
+      <div className="relative overflow-hidden rounded-3xl h-[240px] md:h-[300px] bg-market-100 animate-pulse flex items-center justify-center">
         <p className="text-market-600/50">{x.loading}</p>
       </div>
     );
@@ -159,7 +145,7 @@ export default function HeroSlider() {
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      <div className="relative h-[340px] md:h-[300px] lg:h-[340px] bg-[#1D55D6]">
+      <div className="relative h-[240px] md:h-[300px] lg:h-[340px] bg-[#1D55D6]">
         {slides.map((slide, index) => (
           <div
             key={slide.id}
@@ -170,65 +156,50 @@ export default function HeroSlider() {
             {/* Blue brand background */}
             <div className="absolute inset-0 bg-gradient-to-r from-[#0A3AA8] via-[#1D55D6] to-[#2F6FED]" />
 
-            {/* Phones, product slides: whole photo on top, details below */}
-            {slide.kind === 'product' && (
-              <div className="md:hidden relative h-full flex flex-col">
-                <Link href={slide.ctaLink} className="relative block h-[230px] bg-white border-b-[6px] border-[#F0602E]">
-                  {slide.image && <img src={slide.image} alt={slide.title} className="w-full h-full object-contain" />}
-                  <span className="absolute top-3 left-3 inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold bg-[#F0602E] text-white">
-                    ⚡ {slide.badge}
-                  </span>
-                </Link>
-                <div className="flex items-start justify-between gap-3 px-4 pt-3">
-                  <div className="min-w-0">
-                    <h2 className="font-display font-bold text-lg text-white leading-tight line-clamp-2">{slide.title}</h2>
-                    <p className="text-white/85 text-xs mt-1 line-clamp-1">{slide.subtitle}</p>
-                  </div>
-                  <Link href={slide.ctaLink} className={`${ctaClass} shrink-0`}>
-                    {ctaContent(slide)}
-                  </Link>
-                </div>
+            {/* Right side: product photo in a rounded panel, or a big symbol on demo slides */}
+            {slide.kind === 'product' ? (
+              <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] rounded-l-[48px] md:rounded-l-[80px] overflow-hidden border-l-[6px] border-[#F0602E] bg-white">
+                {slide.image && (
+                  <div
+                    className="absolute inset-0 bg-cover bg-center"
+                    style={{ backgroundImage: `url("${slide.image}")` }}
+                  />
+                )}
+              </div>
+            ) : (
+              <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] flex items-center justify-center rounded-l-[48px] md:rounded-l-[80px] bg-white/10 border-l-[6px] border-[#F0602E]">
+                <span className="text-5xl md:text-9xl">{slide.emoji}</span>
               </div>
             )}
 
-            {/* Computers for product slides, all screens for the other slides */}
-            <div className={slide.kind === 'product' ? 'hidden md:block relative h-full' : 'relative h-full'}>
-              {slide.kind === 'product' ? (
-                <div className="absolute right-0 top-0 h-full w-[42%] rounded-l-[80px] overflow-hidden border-l-[6px] border-[#F0602E] bg-white">
-                  {slide.image && (
-                    <div
-                      className="absolute inset-0 bg-cover bg-center"
-                      style={{ backgroundImage: `url("${slide.image}")` }}
-                    />
-                  )}
-                </div>
-              ) : (
-                <div className="absolute right-0 top-0 h-full w-[30%] md:w-[42%] flex items-center justify-center rounded-l-[48px] md:rounded-l-[80px] bg-white/10 border-l-[6px] border-[#F0602E]">
-                  <span className="text-5xl md:text-9xl">{slide.emoji}</span>
-                </div>
-              )}
+            {/* Text */}
+            <div className="relative h-full flex items-center pl-12 pr-4 md:pl-20 md:pr-10">
+              <div className="max-w-[70%] md:max-w-[52%]">
+                {slide.badge && (
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold mb-2 bg-[#F0602E] text-white">
+                    ⚡ {slide.badge}
+                  </span>
+                )}
 
-              {/* Text */}
-              <div className="relative h-full flex items-center pl-12 pr-4 md:pl-20 md:pr-10">
-                <div className="max-w-[70%] md:max-w-[52%]">
-                  {slide.badge && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-bold mb-2 bg-[#F0602E] text-white">
-                      ⚡ {slide.badge}
-                    </span>
-                  )}
+                <h1 className="font-display font-bold text-xl md:text-5xl text-white leading-tight line-clamp-2">
+                  {slide.title}
+                </h1>
 
-                  <h2 className="font-display font-bold text-xl md:text-5xl text-white leading-tight line-clamp-2">
-                    {slide.title}
-                  </h2>
+                <p className="text-white/85 font-medium text-xs md:text-base mt-1.5 line-clamp-2">
+                  {slide.subtitle}
+                </p>
 
-                  <p className="text-white/85 font-medium text-xs md:text-base mt-1.5 line-clamp-2">
-                    {slide.subtitle}
-                  </p>
-
-                  <Link href={slide.ctaLink} className={`${ctaClass} mt-3 md:mt-4`}>
-                    {ctaContent(slide)}
-                  </Link>
-                </div>
+                <Link
+                  href={slide.ctaLink}
+                  className="inline-flex items-center gap-1.5 md:gap-2 mt-3 md:mt-4 px-4 py-2 md:px-5 md:py-2.5 bg-[#F0602E] hover:bg-[#D9501F] text-white text-xs md:text-base font-bold rounded-full whitespace-nowrap transition-all hover:scale-[1.03] shadow-lg"
+                >
+                  {slide.price !== undefined && slide.price !== null
+                    ? `TZS ${Number(slide.price).toLocaleString()}`
+                    : slide.ctaText}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <path d="M5 12h14M12 5l7 7-7 7" />
+                  </svg>
+                </Link>
               </div>
             </div>
           </div>
@@ -237,7 +208,7 @@ export default function HeroSlider() {
         {/* Dots + arrows */}
         {slides.length > 1 && (
           <>
-            <div className="absolute bottom-3 left-4 md:left-20 flex gap-2 z-10">
+            <div className="absolute bottom-3 left-12 md:left-20 flex gap-2 z-10">
               {slides.map((_, index) => (
                 <button
                   key={index}
@@ -252,7 +223,7 @@ export default function HeroSlider() {
 
             <button
               onClick={goToPrev}
-              className="absolute left-2 top-[115px] md:top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-night/80 hover:bg-night transition flex items-center justify-center text-white z-10 shadow-md"
+              className="absolute left-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-night/80 hover:bg-night transition flex items-center justify-center text-white z-10 shadow-md"
               aria-label={x.previous}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -262,7 +233,7 @@ export default function HeroSlider() {
 
             <button
               onClick={goToNext}
-              className="absolute right-2 top-[115px] md:top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-night/80 hover:bg-night transition flex items-center justify-center text-white z-10 shadow-md"
+              className="absolute right-2 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-night/80 hover:bg-night transition flex items-center justify-center text-white z-10 shadow-md"
               aria-label={x.next}
             >
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">

@@ -29,6 +29,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/dashboard/admin/wallets" className="py-4 hover:text-teal-600 whitespace-nowrap">
             Wallets
           </Link>
+          <Link href="/dashboard/admin/payouts" className="py-4 hover:text-teal-600 whitespace-nowrap">
+            Payouts
+          </Link>
         </div>
       </div>
       {children}

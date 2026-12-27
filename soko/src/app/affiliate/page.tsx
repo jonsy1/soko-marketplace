@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
 import { useTranslation } from '@/components/LanguageProvider';
+import PayoutBox from '@/components/PayoutBox';
 
 const TEXT = {
   en: {
@@ -16,7 +17,7 @@ const TEXT = {
       'When someone orders through your link and the order is delivered, you earn a commission.',
       'Cancelled orders earn no commission.',
     ],
-    soon: 'Withdrawals are not available yet.',
+    soon: 'You can request a payout from TZS 10,000. We pay by mobile money.',
     join: 'Join the affiliate programme',
     joining: 'Joining…',
     yourCode: 'Your code',
@@ -51,7 +52,7 @@ const TEXT = {
       'Mtu akiagiza kupitia kiungo chako na oda ikawasilishwa, unapata kamisheni.',
       'Oda zilizoghairiwa hazina kamisheni.',
     ],
-    soon: 'Kutoa pesa bado hakujaanza.',
+    soon: 'Unaweza kuomba malipo kuanzia TZS 10,000. Tunalipa kwa pesa za simu.',
     join: 'Jiunge na mpango wa affiliate',
     joining: 'Inajiunga…',
     yourCode: 'Kodi yako',
@@ -238,6 +239,8 @@ export default function AffiliatePage() {
           )}
         </div>
       )}
+
+      {affiliate && affiliate.status === 'ACTIVE' && <PayoutBox />}
 
       <div className="mt-8">
         <h2 className="font-semibold text-night mb-2">{x.howTitle}</h2>

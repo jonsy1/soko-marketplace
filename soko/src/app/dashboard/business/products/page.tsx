@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { hasRealDiscount } from '@/lib/pricing';
+import { useTranslation } from '@/components/LanguageProvider';
 
 function formatTZS(n: number) {
   return 'TZS ' + Math.round(n).toLocaleString('en-US');
@@ -16,7 +17,75 @@ const HEALTH_STYLE: Record<string, string> = {
   'No recent sales': 'bg-night/5 text-night/50',
 };
 
+const TEXT = {
+  en: {
+    title: 'My Products',
+    add: '+ Add product',
+    tip: 'The price you set is the price buyers see. To attract customers, add your own discount: press Edit on a product and enter the discount percent.',
+    loading: 'Loading…',
+    none: "You haven't listed any products yet.",
+    price: 'Price',
+    discount: 'Discount',
+    noDiscount: 'No discount',
+    inStock: (n: number) => `${n} in stock`,
+    live: 'Live',
+    hidden: 'Hidden',
+    promote: '⚡ Promote',
+    copied: '✓ Copied',
+    copyReply: '📋 Copy WhatsApp reply',
+    edit: 'Edit',
+    hide: 'Hide',
+    unhide: 'Unhide',
+    remove: 'Delete',
+    deletePhoto: 'Delete photo',
+    confirmDelete: (name: string) => `Delete "${name}"? This cannot be undone.`,
+    confirmPhoto: (name: string) => `Remove the photo for "${name}"?`,
+    reply: (name: string, price: string, link: string) => `${name} costs ${price}. Order here: ${link}`,
+    health: {
+      'Performing well': 'Performing well',
+      'Out of stock': 'Out of stock',
+      'Low stock': 'Low stock',
+      'Missing product image': 'Missing product image',
+      'No recent sales': 'No recent sales',
+    },
+  },
+  sw: {
+    title: 'Bidhaa Zangu',
+    add: '+ Ongeza bidhaa',
+    tip: 'Bei uliyoweka ndiyo bei ambayo mnunuzi anaiona. Ukitaka kuvutia wateja, weka punguzo lako mwenyewe: bonyeza Hariri kwenye bidhaa, kisha uandike asilimia ya punguzo.',
+    loading: 'Inapakia…',
+    none: 'Bado hujaweka bidhaa yoyote.',
+    price: 'Bei',
+    discount: 'Punguzo',
+    noDiscount: 'Hakuna punguzo',
+    inStock: (n: number) => `zipo ${n}`,
+    live: 'Inaonekana',
+    hidden: 'Imefichwa',
+    promote: '⚡ Tangaza',
+    copied: '✓ Imenakiliwa',
+    copyReply: '📋 Nakili jibu la WhatsApp',
+    edit: 'Hariri',
+    hide: 'Ficha',
+    unhide: 'Onyesha',
+    remove: 'Futa',
+    deletePhoto: 'Futa picha',
+    confirmDelete: (name: string) => `Ufute "${name}"? Haiwezi kurudishwa.`,
+    confirmPhoto: (name: string) => `Uondoe picha ya "${name}"?`,
+    reply: (name: string, price: string, link: string) => `Bei ya ${name} ni ${price}. Agiza hapa: ${link}`,
+    health: {
+      'Performing well': 'Inafanya vizuri',
+      'Out of stock': 'Imeisha',
+      'Low stock': 'Stock ndogo',
+      'Missing product image': 'Haina picha',
+      'No recent sales': 'Haijauzwa karibuni',
+    },
+  },
+};
+
 export default function ManageProductsPage() {
+  const { lang } = useTranslation();
+  const t = TEXT[lang];
+  const healthLabels: Record<string, string> = t.health;
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState('');
@@ -54,13 +123,13 @@ export default function ManageProductsPage() {
   }
 
   async function remove(p: any) {
-    if (!confirm(`Delete "${p.name}"? This cannot be undone.`)) return;
+    if (!confirm(t.confirmDelete(p.name))) return;
     await fetch(`/api/products/${p.id}`, { method: 'DELETE' });
     load();
   }
 
   async function deleteImage(p: any) {
-    if (!confirm(`Remove the photo for "${p.name}"?`)) return;
+    if (!confirm(t.confirmPhoto(p.name))) return;
     setDeletingImageId(p.id);
     setProducts((prev) => prev.map((x) => (x.id === p.id ? { ...x, imageUrl: '' } : x)));
     await fetch(`/api/products/${p.id}`, {
@@ -73,7 +142,7 @@ export default function ManageProductsPage() {
 
   async function copyWhatsAppReply(p: any) {
     const link = `${window.location.origin}/products/${p.id}`;
-    const message = `Bei ya ${p.name} ni ${formatTZS(p.price)}. Agiza hapa: ${link}`;
+    const message = t.reply(p.name, formatTZS(p.price), link);
     try {
       await navigator.clipboard.writeText(message);
       setCopiedId(p.id);
@@ -85,21 +154,19 @@ export default function ManageProductsPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="font-display text-2xl font-bold">My Products</h1>
+      <div className="flex items-center justify-between mb-6 gap-3">
+        <h1 className="font-display text-2xl font-bold">{t.title}</h1>
         <Link href="/dashboard/business/products/new" className="btn btn-primary">
-          + Add product
+          {t.add}
         </Link>
       </div>
 
-      <div className="bg-teal-50 text-teal-600 text-sm rounded-card px-4 py-3 mb-6">
-        Bei uliyoweka ndiyo bei ambayo mnunuzi anaiona. Ukitaka kuvutia wateja, weka punguzo lako mwenyewe: bonyeza <strong>Edit</strong> kwenye bidhaa, kisha uandike asilimia ya punguzo.
-      </div>
+      <div className="bg-teal-50 text-teal-600 text-sm rounded-card px-4 py-3 mb-6">{t.tip}</div>
 
       {loading ? (
-        <p className="text-night/50 text-sm">Loading…</p>
+        <p className="text-night/50 text-sm">{t.loading}</p>
       ) : products.length === 0 ? (
-        <p className="text-night/50 text-sm">You haven&apos;t listed any products yet.</p>
+        <p className="text-night/50 text-sm">{t.none}</p>
       ) : (
         <div className="card divide-y divide-night/10">
           {products.map((p) => (
@@ -117,7 +184,7 @@ export default function ManageProductsPage() {
                     <button
                       onClick={() => deleteImage(p)}
                       disabled={deletingImageId === p.id}
-                      title="Delete photo"
+                      title={t.deletePhoto}
                       className="press-3d absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-clay text-white text-xs font-bold flex items-center justify-center shadow-sm opacity-0 group-hover:opacity-100 md:opacity-100 transition"
                     >
                       ×
@@ -130,23 +197,21 @@ export default function ManageProductsPage() {
               <div className="flex-1 min-w-0">
                 <p className="font-semibold truncate">{p.name}</p>
                 <p className="text-sm text-night/50">
-                  Bei: <span className="text-teal-600 font-semibold">{formatTZS(p.price)}</span> ·{' '}
+                  {t.price}: <span className="text-teal-600 font-semibold">{formatTZS(p.price)}</span> ·{' '}
                   {hasRealDiscount(p.discountPercent) ? (
-                    <span className="text-clay-600 font-semibold">Punguzo: -{p.discountPercent}%</span>
+                    <span className="text-clay-600 font-semibold">{t.discount}: -{p.discountPercent}%</span>
                   ) : (
-                    <span>Hakuna punguzo</span>
+                    <span>{t.noDiscount}</span>
                   )}{' '}
-                  · {p.quantity} in stock
+                  · {t.inStock(p.quantity)}
                 </p>
               </div>
-              <span
-                className={`badge ${p.active ? 'bg-teal-50 text-teal-600' : 'bg-night/10 text-night/50'}`}
-              >
-                {p.active ? 'Live' : 'Hidden'}
+              <span className={`badge ${p.active ? 'bg-teal-50 text-teal-600' : 'bg-night/10 text-night/50'}`}>
+                {p.active ? t.live : t.hidden}
               </span>
               {productHealth[p.id] && (
                 <span className={`badge ${HEALTH_STYLE[productHealth[p.id]] || 'bg-night/5 text-night/50'}`}>
-                  {productHealth[p.id]}
+                  {healthLabels[productHealth[p.id]] || productHealth[p.id]}
                 </span>
               )}
               <div className="flex gap-2 flex-wrap">
@@ -154,26 +219,24 @@ export default function ManageProductsPage() {
                   href={`/dashboard/business/billing?product=${encodeURIComponent(p.name)}`}
                   className="press-3d btn text-xs bg-clay-500 text-white hover:bg-clay-600"
                 >
-                  ⚡ Promote
+                  {t.promote}
                 </Link>
                 <button
                   onClick={() => copyWhatsAppReply(p)}
                   className={`press-3d btn text-xs ${
-                    copiedId === p.id
-                      ? 'bg-teal-50 text-teal-600 border border-teal-500/30'
-                      : 'btn-outline'
+                    copiedId === p.id ? 'bg-teal-50 text-teal-600 border border-teal-500/30' : 'btn-outline'
                   }`}
                 >
-                  {copiedId === p.id ? '✓ Copied' : '📋 Copy WhatsApp reply'}
+                  {copiedId === p.id ? t.copied : t.copyReply}
                 </button>
                 <Link href={`/dashboard/business/products/${p.id}/edit`} className="press-3d btn btn-outline text-xs">
-                  Edit
+                  {t.edit}
                 </Link>
                 <button onClick={() => toggleActive(p)} className="press-3d btn btn-outline text-xs">
-                  {p.active ? 'Hide' : 'Unhide'}
+                  {p.active ? t.hide : t.unhide}
                 </button>
                 <button onClick={() => remove(p)} className="press-3d btn btn-outline !text-clay !border-clay/30 text-xs">
-                  Delete
+                  {t.remove}
                 </button>
               </div>
             </div>

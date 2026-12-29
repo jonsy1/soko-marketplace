@@ -3,20 +3,101 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
+import { useTranslation } from '@/components/LanguageProvider';
 
 function formatTZS(n: number) {
   return 'TZS ' + Math.round(n).toLocaleString('en-US');
 }
 
-const PERIOD_LABELS: Record<string, string> = {
-  day: 'Today',
-  week: 'This week',
-  month: 'This month',
-  year: 'This year',
+const TEXT = {
+  en: {
+    periods: { day: 'Today', week: 'This week', month: 'This month', year: 'This year' },
+    title: 'Seller dashboard',
+    morning: 'Good morning',
+    afternoon: 'Good afternoon',
+    evening: 'Good evening',
+    there: 'there',
+    promoteTitle: 'Get more buyers for your products',
+    promoteBody: 'Boost a product near the top of the marketplace from TZS 2,000, or feature it on the homepage banner.',
+    totalSales: 'Total sales',
+    orders: 'Orders',
+    estEarnings: 'Est. earnings',
+    netEarnings: 'Net earnings',
+    profit: 'Profit this period',
+    loss: 'Loss this period',
+    lowStock: 'Low stock',
+    costNote: "Some sales don't have a purchase cost recorded yet, so net earnings here may be understated. Add cost prices in the Stock Ledger.",
+    health: 'Store health',
+    itemsLeft: (n: number) => `${n} item${n === 1 ? '' : 's'} left to complete your store.`,
+    performance: 'Sales performance',
+    last14: 'Last 14 days',
+    noSales: 'No sales data yet. Complete your first order to start seeing your sales trend.',
+    lowAlert: 'Low stock alert',
+    lowCount: (n: number) => `${n} product${n === 1 ? '' : 's'} running low on stock.`,
+    qtyLeft: (n: number) => `${n} left`,
+    daysLeft: (n: number) => `~${n} day${n === 1 ? '' : 's'} left`,
+    noHistory: 'not enough history',
+    viewStock: 'View stock',
+    recent: 'Recent orders',
+    viewAll: 'View all →',
+    loading: 'Loading...',
+    noOrders: 'No orders yet.',
+    customer: 'Customer',
+    product: 'Product',
+    noItems: 'No items',
+    addProduct: 'Add product',
+    messages: 'Messages',
+    analytics: 'Analytics',
+    statuses: { NEW: 'New', CONFIRMED: 'Confirmed', PROCESSING: 'Processing', READY: 'Ready', DELIVERED: 'Delivered', CANCELLED: 'Cancelled' },
+  },
+  sw: {
+    periods: { day: 'Leo', week: 'Wiki hii', month: 'Mwezi huu', year: 'Mwaka huu' },
+    title: 'Dashboard ya muuzaji',
+    morning: 'Habari za asubuhi',
+    afternoon: 'Habari za mchana',
+    evening: 'Habari za jioni',
+    there: 'rafiki',
+    promoteTitle: 'Pata wanunuzi zaidi wa bidhaa zako',
+    promoteBody: 'Boost bidhaa ionekane juu sokoni kuanzia TZS 2,000, au iweke kwenye bango la ukurasa wa mwanzo.',
+    totalSales: 'Jumla ya mauzo',
+    orders: 'Oda',
+    estEarnings: 'Faida ya makadirio',
+    netEarnings: 'Faida halisi',
+    profit: 'Faida ya kipindi hiki',
+    loss: 'Hasara ya kipindi hiki',
+    lowStock: 'Stock ndogo',
+    costNote: 'Baadhi ya mauzo hayana bei ya kununulia, kwa hiyo faida hapa inaweza isiwe kamili. Weka bei za kununulia kwenye Stock.',
+    health: 'Ukamilifu wa duka',
+    itemsLeft: (n: number) => `Vitu ${n} vimebaki kukamilisha duka lako.`,
+    performance: 'Mwenendo wa mauzo',
+    last14: 'Siku 14 zilizopita',
+    noSales: 'Bado hakuna data ya mauzo. Kamilisha oda yako ya kwanza ili uanze kuona mwenendo.',
+    lowAlert: 'Tahadhari ya stock ndogo',
+    lowCount: (n: number) => `Bidhaa ${n} zinakaribia kuisha.`,
+    qtyLeft: (n: number) => `zimebaki ${n}`,
+    daysLeft: (n: number) => `takriban siku ${n} zimebaki`,
+    noHistory: 'historia haitoshi',
+    viewStock: 'Angalia stock',
+    recent: 'Oda za karibuni',
+    viewAll: 'Angalia zote →',
+    loading: 'Inapakia...',
+    noOrders: 'Bado hakuna oda.',
+    customer: 'Mteja',
+    product: 'Bidhaa',
+    noItems: 'Hakuna bidhaa',
+    addProduct: 'Ongeza bidhaa',
+    messages: 'Ujumbe',
+    analytics: 'Takwimu',
+    statuses: { NEW: 'Mpya', CONFIRMED: 'Imethibitishwa', PROCESSING: 'Inaandaliwa', READY: 'Tayari', DELIVERED: 'Imewasilishwa', CANCELLED: 'Imeghairiwa' },
+  },
 };
 
 export default function BusinessDashboard() {
   const { data: session } = useSession();
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
+  const statusLabels: Record<string, string> = x.statuses;
+  const locale = lang === 'sw' ? 'sw-TZ' : 'en-GB';
   const [orders, setOrders] = useState<any[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,12 +145,13 @@ export default function BusinessDashboard() {
 
   const periodOrders = orders.filter((o) => o.status !== 'CANCELLED' && isWithinPeriod(o.createdAt));
   const lowStockList = analytics?.lowStock || [];
+  const healthLeft = analytics?.storeHealth?.checks?.filter((c: any) => !c.done).length || 0;
 
   const greeting = () => {
     const h = now.getHours();
-    if (h < 12) return 'Good morning';
-    if (h < 17) return 'Good afternoon';
-    return 'Good evening';
+    if (h < 12) return x.morning;
+    if (h < 17) return x.afternoon;
+    return x.evening;
   };
 
   // Simple 14-point trend from orders (period-independent, always last 14 days) for the "performance" chart
@@ -86,15 +168,16 @@ export default function BusinessDashboard() {
   });
   const maxTrendRevenue = Math.max(...trendRevenue.map((d) => d.revenue), 1);
   const hasAnySales = trendRevenue.some((d) => d.revenue > 0);
+  const shortDate = (d?: Date) => d?.toLocaleDateString(locale, { day: 'numeric', month: 'short' });
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 pb-28 md:pb-10">
       {/* Header */}
       <div className="flex items-center justify-between mb-1 flex-wrap gap-3">
         <div>
-          <h1 className="font-display text-2xl font-bold text-night">Seller dashboard</h1>
+          <h1 className="font-display text-2xl font-bold text-night">{x.title}</h1>
           <p className="text-night/50 text-sm mt-0.5">
-            {greeting()}, {session?.user?.name?.split(' ')[0] || 'there'} 👋
+            {greeting()}, {session?.user?.name?.split(' ')[0] || x.there} 👋
           </p>
         </div>
         <select
@@ -102,7 +185,7 @@ export default function BusinessDashboard() {
           onChange={(e) => setPeriod(e.target.value)}
           className="text-sm font-semibold border border-night/15 rounded-full px-4 py-2 bg-white text-night"
         >
-          {Object.entries(PERIOD_LABELS).map(([key, label]) => (
+          {Object.entries(x.periods).map(([key, label]) => (
             <option key={key} value={key}>
               {label}
             </option>
@@ -121,10 +204,8 @@ export default function BusinessDashboard() {
           </svg>
         </div>
         <div className="flex-1">
-          <p className="font-semibold text-night text-sm">Get more buyers for your products</p>
-          <p className="text-night/60 text-xs">
-            Boost a product near the top of the marketplace from TZS 2,000, or feature it on the homepage banner.
-          </p>
+          <p className="font-semibold text-night text-sm">{x.promoteTitle}</p>
+          <p className="text-night/60 text-xs">{x.promoteBody}</p>
         </div>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-night/40 shrink-0">
           <path d="M9 18l6-6-6-6" />
@@ -140,7 +221,7 @@ export default function BusinessDashboard() {
               <path d="M7 15l4-4 3 3 5-6" />
             </svg>
           </div>
-          <p className="text-xs text-night/50 font-medium">Total sales</p>
+          <p className="text-xs text-night/50 font-medium">{x.totalSales}</p>
           <p className="font-display text-lg font-bold text-night mt-0.5">
             {closingLoading ? '…' : formatTZS(closing?.revenue || 0)}
           </p>
@@ -153,7 +234,7 @@ export default function BusinessDashboard() {
               <path d="M9 8V6a3 3 0 0 1 6 0v2" />
             </svg>
           </div>
-          <p className="text-xs text-night/50 font-medium">Orders</p>
+          <p className="text-xs text-night/50 font-medium">{x.orders}</p>
           <p className="font-display text-lg font-bold text-night mt-0.5">{periodOrders.length}</p>
         </div>
 
@@ -170,13 +251,13 @@ export default function BusinessDashboard() {
             </svg>
           </div>
           <p className="text-xs text-night/50 font-medium">
-            {closing?.hasIncompleteCostData ? 'Est. earnings' : 'Net earnings'}
+            {closing?.hasIncompleteCostData ? x.estEarnings : x.netEarnings}
           </p>
           <p className={`font-display text-lg font-bold mt-0.5 ${(closing?.profit || 0) >= 0 ? 'text-teal-600' : 'text-clay-600'}`}>
             {closingLoading ? '…' : formatTZS(closing?.profit || 0)}
           </p>
           <p className="text-[10px] text-night/40 mt-0.5">
-            {closingLoading ? '' : (closing?.profit || 0) >= 0 ? 'Profit this period' : 'Loss this period'}
+            {closingLoading ? '' : (closing?.profit || 0) >= 0 ? x.profit : x.loss}
           </p>
         </div>
 
@@ -187,16 +268,12 @@ export default function BusinessDashboard() {
               <path d="M3 8v8l9 5 9-5V8" />
             </svg>
           </div>
-          <p className="text-xs text-night/50 font-medium">Low stock</p>
+          <p className="text-xs text-night/50 font-medium">{x.lowStock}</p>
           <p className="font-display text-lg font-bold text-night mt-0.5">{lowStockList.length}</p>
         </Link>
       </div>
 
-      {closing?.hasIncompleteCostData && (
-        <p className="text-xs text-night/40 -mt-5 mb-6">
-          Some sales don't have a purchase cost recorded yet, so net earnings here may be understated. Add cost prices in the Stock Ledger.
-        </p>
-      )}
+      {closing?.hasIncompleteCostData && <p className="text-xs text-night/40 -mt-5 mb-6">{x.costNote}</p>}
 
       {/* Store health */}
       {analytics?.storeHealth && analytics.storeHealth.percent < 100 && (
@@ -208,11 +285,10 @@ export default function BusinessDashboard() {
             {analytics.storeHealth.percent}%
           </div>
           <div className="flex-1">
-            <p className="font-semibold text-night text-sm">Store health: {analytics.storeHealth.percent}%</p>
-            <p className="text-night/50 text-xs">
-              {analytics.storeHealth.checks.filter((c: any) => !c.done).length} item
-              {analytics.storeHealth.checks.filter((c: any) => !c.done).length === 1 ? '' : 's'} left to complete your store.
+            <p className="font-semibold text-night text-sm">
+              {x.health}: {analytics.storeHealth.percent}%
             </p>
+            <p className="text-night/50 text-xs">{x.itemsLeft(healthLeft)}</p>
           </div>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="text-night/40 shrink-0">
             <path d="M9 18l6-6-6-6" />
@@ -223,8 +299,8 @@ export default function BusinessDashboard() {
       {/* Sales performance */}
       <div className="card p-5 mb-8">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="font-semibold text-night">Sales performance</h2>
-          <span className="text-xs text-night/40">Last 14 days</span>
+          <h2 className="font-semibold text-night">{x.performance}</h2>
+          <span className="text-xs text-night/40">{x.last14}</span>
         </div>
         {hasAnySales ? (
           <>
@@ -234,21 +310,19 @@ export default function BusinessDashboard() {
                   <div
                     className="w-full bg-market-500 rounded-t hover:bg-market-600 transition"
                     style={{ height: `${Math.max((d.revenue / maxTrendRevenue) * 100, d.revenue > 0 ? 4 : 0)}%` }}
-                    title={`${d.date.toDateString()}: ${formatTZS(d.revenue)}`}
+                    title={`${shortDate(d.date)}: ${formatTZS(d.revenue)}`}
                   />
                 </div>
               ))}
             </div>
             <div className="flex justify-between text-[10px] text-night/40 mt-2">
-              <span>{trendRevenue[0]?.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
-              <span>{trendRevenue[trendRevenue.length - 1]?.date.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}</span>
+              <span>{shortDate(trendRevenue[0]?.date)}</span>
+              <span>{shortDate(trendRevenue[trendRevenue.length - 1]?.date)}</span>
             </div>
           </>
         ) : (
           <div className="h-32 flex items-center justify-center text-center px-4">
-            <p className="text-night/40 text-sm">
-              No sales data yet. Complete your first order to start seeing your sales trend.
-            </p>
+            <p className="text-night/40 text-sm">{x.noSales}</p>
           </div>
         )}
       </div>
@@ -264,48 +338,44 @@ export default function BusinessDashboard() {
               </svg>
             </div>
             <div>
-              <p className="font-semibold text-clay-700 text-sm">Low stock alert</p>
-              <p className="text-clay-600 text-xs">
-                {lowStockList.length} product{lowStockList.length === 1 ? '' : 's'} running low on stock.
-              </p>
+              <p className="font-semibold text-clay-700 text-sm">{x.lowAlert}</p>
+              <p className="text-clay-600 text-xs">{x.lowCount(lowStockList.length)}</p>
             </div>
           </div>
           <div className="space-y-2">
             {lowStockList.slice(0, 3).map((p: any) => (
               <div key={p.id} className="flex items-center justify-between text-xs bg-white/60 rounded-lg px-3 py-2">
-                <span className="font-medium">{p.name} · {p.quantity} left</span>
+                <span className="font-medium">{p.name} · {x.qtyLeft(p.quantity)}</span>
                 <span className="text-clay-600">
-                  {p.estimatedDaysRemaining !== null
-                    ? `~${p.estimatedDaysRemaining} day${p.estimatedDaysRemaining === 1 ? '' : 's'} left`
-                    : 'not enough history'}
+                  {p.estimatedDaysRemaining !== null ? x.daysLeft(p.estimatedDaysRemaining) : x.noHistory}
                 </span>
               </div>
             ))}
           </div>
           <Link href="/dashboard/business/stock" className="btn btn-outline text-xs mt-3 inline-block">
-            View stock
+            {x.viewStock}
           </Link>
         </div>
       )}
 
       {/* Recent orders */}
       <div className="flex items-center justify-between mb-3">
-        <h2 className="font-semibold text-night">Recent orders</h2>
-        <Link href="/dashboard/business/orders" className="text-sm text-market-500 font-semibold">View all →</Link>
+        <h2 className="font-semibold text-night">{x.recent}</h2>
+        <Link href="/dashboard/business/orders" className="text-sm text-market-500 font-semibold">{x.viewAll}</Link>
       </div>
 
       {loading ? (
-        <p className="text-night/50 text-sm">Loading...</p>
+        <p className="text-night/50 text-sm">{x.loading}</p>
       ) : orders.length === 0 ? (
-        <p className="text-night/50 text-sm">No orders yet.</p>
+        <p className="text-night/50 text-sm">{x.noOrders}</p>
       ) : (
         <div className="card divide-y divide-night/10 mb-8">
           {orders.slice(0, 5).map((o) => (
             <div key={o.id} className="p-4 flex items-center justify-between text-sm">
               <div>
-                <p className="font-semibold text-night">{o.customer?.name || 'Customer'}</p>
+                <p className="font-semibold text-night">{o.customer?.name || x.customer}</p>
                 <p className="text-night/50">
-                  {o.items?.map((i: any) => `${i.quantity}× ${i.product?.name || 'Product'}`).join(', ') || 'No items'}
+                  {o.items?.map((i: any) => `${i.quantity}× ${i.product?.name || x.product}`).join(', ') || x.noItems}
                 </p>
               </div>
               <div className="text-right">
@@ -314,7 +384,7 @@ export default function BusinessDashboard() {
                   o.status === 'NEW' ? 'bg-market-100 text-market-600' :
                   o.status === 'CANCELLED' ? 'bg-clay-50 text-clay-600' :
                   'bg-teal-50 text-teal-600'
-                }`}>{o.status || 'NEW'}</span>
+                }`}>{statusLabels[o.status || 'NEW'] || o.status}</span>
               </div>
             </div>
           ))}
@@ -327,26 +397,26 @@ export default function BusinessDashboard() {
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M12 5v14M5 12h14" />
           </svg>
-          Add product
+          {x.addProduct}
         </Link>
         <Link href="/dashboard/business/orders" className="btn border border-night/15 bg-white hover:bg-night/5 flex items-center justify-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M6 3h9l3 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z" />
           </svg>
-          Orders
+          {x.orders}
         </Link>
         <Link href="/messages" className="btn border border-night/15 bg-white hover:bg-night/5 flex items-center justify-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
           </svg>
-          Messages
+          {x.messages}
         </Link>
         <Link href="/dashboard/business/analytics" className="btn border border-night/15 bg-white hover:bg-night/5 flex items-center justify-center gap-2">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path d="M3 3v18h18" />
             <path d="M7 15l4-4 3 3 5-6" />
           </svg>
-          Analytics
+          {x.analytics}
         </Link>
       </div>
     </div>

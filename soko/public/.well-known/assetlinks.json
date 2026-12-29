@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.sokotz.app",
+    "sha256_cert_fingerprints": ["5F:69:68:4F:1D:62:E0:81:00:3F:E7:D1:C8:19:70:F7:A4:3B:AD:AD:C2:EE:80:78:16:09:7F:B2:14:B0:F0:71"]
+  }
+}]

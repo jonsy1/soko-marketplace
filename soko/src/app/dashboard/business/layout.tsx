@@ -1,30 +1,57 @@
+'use client';
+
 import Link from 'next/link';
+import { useTranslation } from '@/components/LanguageProvider';
+
+const TEXT = {
+  en: {
+    overview: 'Overview',
+    products: 'Products',
+    orders: 'Orders',
+    analytics: 'Analytics',
+    promote: 'Promote',
+    wallet: 'Wallet',
+    settings: 'Store settings',
+  },
+  sw: {
+    overview: 'Muhtasari',
+    products: 'Bidhaa',
+    orders: 'Oda',
+    analytics: 'Takwimu',
+    promote: 'Tangaza',
+    wallet: 'Salio',
+    settings: 'Mipangilio ya duka',
+  },
+};
 
 export default function BusinessDashboardLayout({ children }: { children: React.ReactNode }) {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
+
   return (
     <div>
       <div className="bg-white border-b border-night/10">
         <div className="max-w-6xl mx-auto px-4 flex gap-6 text-sm font-medium overflow-x-auto">
           <Link href="/dashboard/business" className="py-4 hover:text-teal-600 whitespace-nowrap">
-            Overview
+            {x.overview}
           </Link>
           <Link href="/dashboard/business/products" className="py-4 hover:text-teal-600 whitespace-nowrap">
-            Products
+            {x.products}
           </Link>
           <Link href="/dashboard/business/orders" className="py-4 hover:text-teal-600 whitespace-nowrap">
-            Orders
+            {x.orders}
           </Link>
           <Link href="/dashboard/business/analytics" className="py-4 hover:text-teal-600 whitespace-nowrap">
-            Analytics
+            {x.analytics}
           </Link>
           <Link href="/dashboard/business/billing" className="py-4 font-semibold text-clay-500 hover:text-clay-600 whitespace-nowrap">
-            Promote
+            {x.promote}
           </Link>
           <Link href="/dashboard/business/wallet" className="py-4 hover:text-teal-600 whitespace-nowrap">
-            Wallet
+            {x.wallet}
           </Link>
           <Link href="/dashboard/business/settings" className="py-4 hover:text-teal-600 whitespace-nowrap">
-            Store settings
+            {x.settings}
           </Link>
         </div>
       </div>

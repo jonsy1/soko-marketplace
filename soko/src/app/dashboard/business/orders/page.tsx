@@ -29,18 +29,19 @@ const PAYMENT_STYLE: Record<string, string> = {
 };
 
 // The single correct next action(s) for a seller, given the order's current status.
-const NEXT_ACTIONS: Record<string, { label: string; status: string }[]> = {
+const NEXT_ACTIONS: Record<string, { key: string; status: string }[]> = {
   NEW: [
-    { label: 'Confirm order', status: 'CONFIRMED' },
-    { label: 'Reject', status: 'CANCELLED' },
+    { key: 'confirm', status: 'CONFIRMED' },
+    { key: 'reject', status: 'CANCELLED' },
   ],
-  CONFIRMED: [{ label: 'Start processing', status: 'PROCESSING' }],
-  PROCESSING: [{ label: 'Mark as ready', status: 'READY' }],
-  READY: [{ label: 'Mark as delivered', status: 'DELIVERED' }],
+  CONFIRMED: [{ key: 'process', status: 'PROCESSING' }],
+  PROCESSING: [{ key: 'ready', status: 'READY' }],
+  READY: [{ key: 'deliver', status: 'DELIVERED' }],
   DELIVERED: [],
   CANCELLED: [],
 };
 
+// Saved in the database in English; only the label on screen is translated.
 const CANCEL_REASONS = [
   'Product out of stock',
   'Customer unreachable',
@@ -50,13 +51,60 @@ const CANCEL_REASONS = [
 ];
 
 const TEXT = {
-  en: { reason: 'Cancellation reason', updateFailed: 'Could not update the order. Please try again.' },
-  sw: { reason: 'Sababu ya kughairi', updateFailed: 'Imeshindwa kubadilisha oda. Tafadhali jaribu tena.' },
+  en: {
+    title: 'Orders',
+    search: 'Search by customer, product, or order number...',
+    loading: 'Loading…',
+    none: 'No orders here.',
+    noPhone: 'no phone on file',
+    note: 'Note',
+    delivery: 'Delivery',
+    reason: 'Cancellation reason',
+    updateFailed: 'Could not update the order. Please try again.',
+    why: 'Why are you cancelling this order?',
+    back: 'Back',
+    confirmCancel: 'Confirm cancellation',
+    actions: { confirm: 'Confirm order', reject: 'Reject', process: 'Start processing', ready: 'Mark as ready', deliver: 'Mark as delivered' },
+    statuses: { ALL: 'All', NEW: 'New', CONFIRMED: 'Confirmed', PROCESSING: 'Processing', READY: 'Ready', DELIVERED: 'Delivered', CANCELLED: 'Cancelled' },
+    payments: { PENDING: 'Payment pending', PAID: 'Paid', FAILED: 'Failed', REFUNDED: 'Refunded', CASH_ON_DELIVERY: 'Cash on delivery' },
+    options: { PICKUP: 'Pickup', DELIVERY: 'Delivery' },
+    reasons: {},
+  },
+  sw: {
+    title: 'Oda',
+    search: 'Tafuta kwa mteja, bidhaa au namba ya oda...',
+    loading: 'Inapakia…',
+    none: 'Hakuna oda hapa.',
+    noPhone: 'hakuna namba ya simu',
+    note: 'Maelezo',
+    delivery: 'Usafirishaji',
+    reason: 'Sababu ya kughairi',
+    updateFailed: 'Imeshindwa kubadilisha oda. Tafadhali jaribu tena.',
+    why: 'Kwa nini unaghairi oda hii?',
+    back: 'Rudi',
+    confirmCancel: 'Thibitisha kughairi',
+    actions: { confirm: 'Thibitisha oda', reject: 'Kataa', process: 'Anza kuandaa', ready: 'Weka kuwa tayari', deliver: 'Weka kuwa imewasilishwa' },
+    statuses: { ALL: 'Zote', NEW: 'Mpya', CONFIRMED: 'Imethibitishwa', PROCESSING: 'Inaandaliwa', READY: 'Tayari', DELIVERED: 'Imewasilishwa', CANCELLED: 'Imeghairiwa' },
+    payments: { PENDING: 'Malipo yanasubiri', PAID: 'Imelipwa', FAILED: 'Imeshindikana', REFUNDED: 'Imerudishwa', CASH_ON_DELIVERY: 'Lipa ukipokea' },
+    options: { PICKUP: 'Kuchukua mwenyewe', DELIVERY: 'Kuletewa' },
+    reasons: {
+      'Product out of stock': 'Bidhaa imeisha',
+      'Customer unreachable': 'Mteja hapatikani',
+      'Pricing error': 'Kosa la bei',
+      'Delivery problem': 'Tatizo la usafirishaji',
+      Other: 'Nyingine',
+    },
+  },
 };
 
 export default function BusinessOrdersPage() {
   const { lang } = useTranslation();
   const x = TEXT[lang];
+  const actionLabels: Record<string, string> = x.actions;
+  const statusLabels: Record<string, string> = x.statuses;
+  const paymentLabels: Record<string, string> = x.payments;
+  const optionLabels: Record<string, string> = x.options;
+  const reasonLabels: Record<string, string> = x.reasons;
   const [orders, setOrders] = useState<any[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -126,11 +174,11 @@ export default function BusinessOrdersPage() {
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-10">
-      <h1 className="font-display text-2xl font-bold mb-6">Orders</h1>
+      <h1 className="font-display text-2xl font-bold mb-6">{x.title}</h1>
 
       <input
         type="text"
-        placeholder="Search by customer, product, or order number..."
+        placeholder={x.search}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="input w-full mb-4"
@@ -145,7 +193,7 @@ export default function BusinessOrdersPage() {
               filter === s ? 'btn-secondary' : 'btn-outline'
             }`}
           >
-            {s} {counts[s] !== undefined ? `(${counts[s]})` : ''}
+            {statusLabels[s]} {counts[s] !== undefined ? `(${counts[s]})` : ''}
           </button>
         ))}
       </div>
@@ -155,9 +203,9 @@ export default function BusinessOrdersPage() {
       )}
 
       {loading ? (
-        <p className="text-night/50 text-sm">Loading…</p>
+        <p className="text-night/50 text-sm">{x.loading}</p>
       ) : orders.length === 0 ? (
-        <p className="text-night/50 text-sm">No orders here.</p>
+        <p className="text-night/50 text-sm">{x.none}</p>
       ) : (
         <div className="space-y-3">
           {orders.map((o) => (
@@ -172,27 +220,27 @@ export default function BusinessOrdersPage() {
                   </Link>
                   <p className="font-semibold">{o.customer?.name}</p>
                   <p className="text-sm text-night/50">
-                    📞 {o.customer?.phone || 'no phone on file'} · {new Date(o.createdAt).toLocaleString()}
+                    📞 {o.customer?.phone || x.noPhone} · {new Date(o.createdAt).toLocaleString('en-GB')}
                   </p>
                   <p className="text-sm mt-2">
                     {o.items.map((i: any) => `${i.quantity}× ${i.product.name}`).join(', ')}
                   </p>
-                  {o.note && <p className="text-sm text-night/50 mt-1">Note: {o.note}</p>}
+                  {o.note && <p className="text-sm text-night/50 mt-1">{x.note}: {o.note}</p>}
                   <p className="text-xs text-night/40 mt-1">
-                    Delivery: {o.deliveryOption.replaceAll('_', ' ').toLowerCase()}
+                    {x.delivery}: {optionLabels[o.deliveryOption] || o.deliveryOption.replaceAll('_', ' ').toLowerCase()}
                   </p>
                   {o.status === 'CANCELLED' && o.cancellationReason && (
                     <p className="text-sm text-red-600 bg-red-50 rounded-lg px-3 py-2 mt-2">
-                      <strong>{x.reason}:</strong> {o.cancellationReason}
+                      <strong>{x.reason}:</strong> {reasonLabels[o.cancellationReason] || o.cancellationReason}
                     </p>
                   )}
                 </div>
                 <div className="text-right">
                   <p className="font-bold">{formatTZS(o.totalPrice)}</p>
                   <div className="flex gap-1 justify-end mt-1 flex-wrap">
-                    <span className={`badge ${STATUS_STYLE[o.status]}`}>{o.status}</span>
+                    <span className={`badge ${STATUS_STYLE[o.status]}`}>{statusLabels[o.status] || o.status}</span>
                     <span className={`badge ${PAYMENT_STYLE[o.paymentStatus]}`}>
-                      {o.paymentStatus.replaceAll('_', ' ')}
+                      {paymentLabels[o.paymentStatus] || o.paymentStatus.replaceAll('_', ' ')}
                     </span>
                   </div>
                 </div>
@@ -200,25 +248,17 @@ export default function BusinessOrdersPage() {
 
               {NEXT_ACTIONS[o.status]?.length > 0 && (
                 <div className="flex gap-2 mt-3 flex-wrap">
-                  {NEXT_ACTIONS[o.status].map((action) =>
-                    action.status === 'CANCELLED' ? (
-                      <button
-                        key={action.status}
-                        onClick={() => setCancelTarget(o.id)}
-                        className="btn btn-outline text-xs"
-                      >
-                        {action.label}
-                      </button>
-                    ) : (
-                      <button
-                        key={action.status}
-                        onClick={() => updateStatus(o.id, action.status)}
-                        className="btn btn-secondary text-xs"
-                      >
-                        {action.label}
-                      </button>
-                    )
-                  )}
+                  {NEXT_ACTIONS[o.status].map((action) => (
+                    <button
+                      key={action.status}
+                      onClick={() =>
+                        action.status === 'CANCELLED' ? setCancelTarget(o.id) : updateStatus(o.id, action.status)
+                      }
+                      className={`btn text-xs ${action.status === 'CANCELLED' ? 'btn-outline' : 'btn-secondary'}`}
+                    >
+                      {actionLabels[action.key]}
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
@@ -229,7 +269,7 @@ export default function BusinessOrdersPage() {
       {cancelTarget && (
         <div className="fixed inset-0 bg-night/40 flex items-center justify-center z-50 p-4">
           <div className="card p-6 max-w-sm w-full">
-            <h2 className="font-semibold mb-3">Why are you cancelling this order?</h2>
+            <h2 className="font-semibold mb-3">{x.why}</h2>
             <select
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
@@ -237,16 +277,16 @@ export default function BusinessOrdersPage() {
             >
               {CANCEL_REASONS.map((r) => (
                 <option key={r} value={r}>
-                  {r}
+                  {reasonLabels[r] || r}
                 </option>
               ))}
             </select>
             <div className="flex gap-2 justify-end">
               <button className="btn btn-outline text-xs" onClick={() => setCancelTarget(null)}>
-                Back
+                {x.back}
               </button>
               <button className="btn btn-secondary text-xs" onClick={confirmCancel}>
-                Confirm cancellation
+                {x.confirmCancel}
               </button>
             </div>
           </div>

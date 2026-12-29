@@ -40,6 +40,7 @@ const TEXT = {
     passwordUpdated: 'Password updated.',
     passwordSet: 'Password set. You can now log in with email and password too.',
     passwordFailed: 'Could not update password.',
+    deleteAccount: 'Delete my account',
   },
   sw: {
     loading: 'Inapakia…',
@@ -74,6 +75,7 @@ const TEXT = {
     passwordUpdated: 'Nenosiri limebadilishwa.',
     passwordSet: 'Nenosiri limewekwa. Sasa unaweza kuingia pia kwa barua pepe na nenosiri.',
     passwordFailed: 'Imeshindwa kubadilisha nenosiri.',
+    deleteAccount: 'Futa akaunti yangu',
   },
 };
 
@@ -182,7 +184,7 @@ export default function AccountSettingsPage() {
     setProfile((p: any) => ({ ...p, hasPassword: true }));
   }
 
-  if (status === 'loading' || !profile) {
+  if (status === 'loading' || (status === 'authenticated' && !profile)) {
     return <div className="max-w-md mx-auto px-4 py-16 text-night/50">{x.loading}</div>;
   }
 
@@ -293,6 +295,11 @@ export default function AccountSettingsPage() {
           {savingPassword ? x.saving : profile.hasPassword ? x.updatePassword : x.setPasswordBtn}
         </button>
       </form>
+
+      {/* Delete account */}
+      <Link href="/delete-account" className="block text-center text-sm text-clay underline">
+        {x.deleteAccount}
+      </Link>
     </div>
   );
 }

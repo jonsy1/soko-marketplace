@@ -106,6 +106,15 @@ const BUYER: Item[] = [
     href: '/nearby',
     link: { en: 'Find a shop', sw: 'Tafuta duka' },
   },
+  {
+    q: { en: 'How does the affiliate program work?', sw: 'Mpango wa Affiliate unafanyaje kazi?' },
+    a: {
+      en: 'Log in and open the Affiliate page to get your code and link, then share it. The code is remembered for 30 days. Commission is recorded when an order is delivered and waits 7 days. You can request a payout from TZS 10,000.',
+      sw: 'Ingia kwenye akaunti na ufungue ukurasa wa Affiliate kupata kodi na kiungo chako, kisha ukishiriki. Kodi inakumbukwa kwa siku 30. Kamisheni inarekodiwa oda ikiwasilishwa na inasubiri siku 7. Unaweza kuomba malipo kuanzia TZS 10,000.',
+    },
+    href: '/affiliate',
+    link: { en: 'Get my link', sw: 'Pata kiungo changu' },
+  },
 ];
 
 const SELLER: Item[] = [
@@ -149,7 +158,7 @@ const SELLER: Item[] = [
     q: { en: 'How do I set a discount?', sw: 'Ninawekaje punguzo?' },
     a: {
       en: 'Open the product from your products list, press Edit and set the discount percent. Buyers will see the new price.',
-      sw: 'Fungua bidhaa kutoka orodha ya bidhaa zako, bonyeza Edit kisha uweke asilimia ya punguzo. Wanunuzi wataona bei mpya.',
+      sw: 'Fungua bidhaa kutoka orodha ya bidhaa zako, bonyeza Hariri kisha uweke asilimia ya punguzo. Wanunuzi wataona bei mpya.',
     },
     href: '/dashboard/business/products',
     link: { en: 'My products', sw: 'Bidhaa zangu' },
@@ -203,9 +212,11 @@ const AFFILIATE: Item[] = [
   {
     q: { en: 'When can I withdraw?', sw: 'Nitatoa pesa lini?' },
     a: {
-      en: 'Withdrawals are not available yet.',
-      sw: 'Kutoa pesa bado hakujaanza.',
+      en: 'When your available commission reaches TZS 10,000, open the Affiliate page, enter your mobile money number and press Request payout. We pay by mobile money. You can have one waiting request at a time.',
+      sw: 'Kamisheni iliyo tayari ikifika TZS 10,000, fungua ukurasa wa Affiliate, andika namba yako ya pesa za simu kisha bonyeza Omba malipo. Tunalipa kwa pesa za simu. Unaweza kuwa na ombi moja linalosubiri kwa wakati mmoja.',
     },
+    href: '/affiliate',
+    link: { en: 'Request payout', sw: 'Omba malipo' },
   },
 ];
 

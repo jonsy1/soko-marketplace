@@ -16,9 +16,9 @@ function inline(text: string) {
 const TEXT = {
   en: {
     title: 'Privacy Policy',
-    updated: 'Last updated: October 2026',
+    updated: 'Last updated: December 2026',
     intro:
-      'At **Soko Marketplace** ("Soko", "we", "us"), we are committed to protecting your privacy. This Privacy Policy explains what information we collect, how we use it, and your rights, in line with Tanzania\'s Personal Data Protection Act, 2022 (PDPA).',
+      'At **Soko Marketplace** ("Soko", "we", "us"), we are committed to protecting your privacy. This Privacy Policy explains what information we collect on our website and Android app, how we use it, and your rights, in line with Tanzania\'s Personal Data Protection Act, 2022 (PDPA).',
     sections: [
       {
         h: '1. Information We Collect',
@@ -33,8 +33,11 @@ const TEXT = {
               '**Wishlist:** the products you save, and the price at the time you saved them, so we can tell you when a price drops.',
               '**Google account information:** if you sign in with Google, we receive your name, email address, and profile photo from Google.',
               '**Order history:** items ordered, quantities, delivery option, notes, and order status.',
+              '**Affiliate information:** your affiliate code, commissions, payout requests, the mobile money number you give for payment, and payment references.',
+              '**Affiliate link visits:** when someone opens an affiliate link, we record the time of the visit and which affiliate it belongs to. The visit record does not contain the name or contact details of the visitor.',
+              '**Seller wallet:** the balance, top-ups and commission charges of a shop.',
               '**Promotion records:** which products or listings were promoted (Boost, Featured, or a company listing) and for how long.',
-              '**Technical data:** login session cookies (to keep you signed in), saved app files for faster loading, and, if enabled, push notification subscription details.',
+              '**Technical data:** login session cookies (to keep you signed in), saved app files for faster loading, an affiliate code kept in your browser for 30 days if you arrive through an affiliate link, and, if enabled, push notification subscription details.',
             ],
           },
         ],
@@ -49,6 +52,7 @@ const TEXT = {
               "To show nearby shops and calculate distance (only if you've shared your location)",
               'To send order updates by email and, if enabled, push notifications',
               'To email you when the price of a product on your wishlist drops',
+              'To calculate affiliate commissions, charge seller wallets, and pay affiliates',
               'To review company listings, and to email you when a listing you submitted is approved or rejected',
               'To send important messages to Sellers about their shop, products, or promotions',
               'To display reviews and ratings publicly, as described below',
@@ -75,10 +79,11 @@ const TEXT = {
           {
             ul: [
               'Service providers who help us run Soko: Vercel (hosting and image storage), Neon (database), and Resend (sending emails)',
-              'Google, only for the purpose of Google Sign-In authentication',
+              'Google, for Google Sign-In authentication',
               'Map providers (Mapbox and OpenStreetMap). To draw a map, your browser requests map images from them, so they receive the map area you are viewing and your IP address. They do not receive your Soko account details',
               'Law enforcement, when required by Tanzanian law',
-              'Other users, only where necessary for the marketplace to function (e.g., a Seller sees the name of a customer who ordered from them)',
+              'Other users, only where necessary for the marketplace to function (e.g., a Seller sees the name and phone number of a customer who ordered from them)',
+              'Affiliates see the amount, date and status of their commissions, not the details of the buyer',
             ],
           },
         ],
@@ -87,7 +92,7 @@ const TEXT = {
         h: '5. Payments',
         blocks: [
           {
-            p: 'Soko does not process payments for orders. Buyers and Sellers agree on payment and delivery between themselves. For paid promotions and company listings, payment is arranged directly with us (for example by mobile money), and we keep a record of the promotion or listing, not your mobile money PIN or account details.',
+            p: 'Soko does not process payments for orders. Buyers and Sellers agree on payment and delivery between themselves. Sellers pay us directly (for example by mobile money) for promotions, company listings and wallet top-ups, and we pay affiliates by mobile money. We keep records of these amounts and references. We never ask for your mobile money PIN.',
           },
         ],
       },
@@ -108,10 +113,13 @@ const TEXT = {
         ],
       },
       {
-        h: '8. Data Retention',
+        h: '8. Data Retention and Account Deletion',
         blocks: [
           {
             p: 'We retain your information for as long as your account is active, or as needed to provide our services, comply with our legal obligations, and resolve disputes.',
+          },
+          {
+            p: 'You can ask us to delete your account on the **Delete your account** page (sokotz.com/delete-account) or through our contact page. We handle requests within 30 days. Open orders, wallet balances and commissions are settled first, and some order and payment records may be kept where needed.',
           },
         ],
       },
@@ -122,7 +130,7 @@ const TEXT = {
           {
             ul: [
               'Access, correct, or request deletion of your personal information, including a company listing you submitted',
-              'Withdraw consent (for example, by revoking location access in your device settings, or by deleting your account)',
+              'Withdraw consent (for example, by revoking location access in your device settings, or by asking us to delete your account)',
               'Request a copy of your data',
               'Lodge a complaint with the Personal Data Protection Commission (PDPC) of Tanzania if you believe your data has been mishandled',
             ],
@@ -150,17 +158,17 @@ const TEXT = {
     contactIntro:
       'If you have any questions about this Privacy Policy or wish to exercise your rights, please contact us:',
     name: 'Name:',
-    email: 'Email:',
     location: 'Location:',
     locationValue: 'Tanzania',
     sendMessage: '📧 Send us a message →',
+    deleteLink: 'Delete your account',
     back: '← Back to Home',
   },
   sw: {
     title: 'Sera ya Faragha',
-    updated: 'Imesasishwa mwisho: Oktoba 2026',
+    updated: 'Imesasishwa mwisho: Desemba 2026',
     intro:
-      'Katika **Soko Marketplace** ("Soko", "sisi", "yetu"), tumejitolea kulinda faragha yako. Sera hii ya Faragha inaeleza tunakusanya taarifa gani, tunazitumiaje, na haki zako, kulingana na Sheria ya Ulinzi wa Taarifa Binafsi ya Tanzania, 2022 (PDPA).',
+      'Katika **Soko Marketplace** ("Soko", "sisi", "yetu"), tumejitolea kulinda faragha yako. Sera hii ya Faragha inaeleza tunakusanya taarifa gani kwenye tovuti na app yetu ya Android, tunazitumiaje, na haki zako, kulingana na Sheria ya Ulinzi wa Taarifa Binafsi ya Tanzania, 2022 (PDPA).',
     sections: [
       {
         h: '1. Taarifa Tunazokusanya',
@@ -175,8 +183,11 @@ const TEXT = {
               '**Orodha ya matamanio:** bidhaa unazohifadhi, na bei wakati ulipozihifadhi, ili tukujulishe bei ikishuka.',
               '**Taarifa za akaunti ya Google:** ukiingia kwa Google, tunapokea jina lako, barua pepe, na picha ya wasifu kutoka Google.',
               '**Historia ya oda:** bidhaa zilizoagizwa, idadi, njia ya kupokea, maelezo, na hali ya oda.',
+              '**Taarifa za affiliate:** kodi yako ya affiliate, kamisheni, maombi ya malipo, namba ya pesa za simu unayotoa ili ulipwe, na kumbukumbu za malipo.',
+              '**Mibofyo ya viungo vya affiliate:** mtu akifungua kiungo cha affiliate, tunarekodi muda na affiliate husika. Rekodi ya mbofyo haina jina wala mawasiliano ya mgeni.',
+              '**Salio la muuzaji:** salio, nyongeza za salio na makato ya kamisheni ya duka.',
               '**Rekodi za matangazo:** bidhaa au matangazo yaliyotangazwa (Boost, Featured, au tangazo la kampuni) na kwa muda gani.',
-              '**Taarifa za kiufundi:** vidakuzi vya kikao cha kuingia (kukuweka umeingia), faili za programu zilizohifadhiwa ili kupakia haraka, na, ikiwa imewezeshwa, taarifa za usajili wa arifa za simu (push).',
+              '**Taarifa za kiufundi:** vidakuzi vya kikao cha kuingia (kukuweka umeingia), faili za programu zilizohifadhiwa ili kupakia haraka, kodi ya affiliate inayokaa kwenye kivinjari chako kwa siku 30 ukifika kupitia kiungo cha affiliate, na, ikiwa imewezeshwa, taarifa za usajili wa arifa za simu (push).',
             ],
           },
         ],
@@ -191,6 +202,7 @@ const TEXT = {
               'Kuonyesha maduka ya karibu na kukokotoa umbali (tu ikiwa umeshiriki eneo lako)',
               'Kutuma taarifa za oda kwa barua pepe na, ikiwa imewezeshwa, arifa za simu (push)',
               'Kukutumia barua pepe bei ya bidhaa iliyo kwenye orodha yako ya matamanio ikishuka',
+              'Kukokotoa kamisheni za affiliate, kukata salio la wauzaji na kulipa affiliate',
               'Kukagua matangazo ya kampuni, na kukutumia barua pepe tangazo ulilowasilisha likiidhinishwa au kukataliwa',
               'Kutuma ujumbe muhimu kwa Wauzaji kuhusu duka lao, bidhaa au matangazo',
               'Kuonyesha maoni na ukadiriaji hadharani, kama ilivyoelezwa hapa chini',
@@ -217,144 +229,7 @@ const TEXT = {
           {
             ul: [
               'Watoa huduma wanaotusaidia kuendesha Soko: Vercel (hifadhi ya tovuti na picha), Neon (hifadhidata), na Resend (kutuma barua pepe)',
-              'Google, kwa madhumuni ya uthibitisho wa Google Sign-In pekee',
+              'Google, kwa uthibitisho wa Google Sign-In',
               'Watoa huduma za ramani (Mapbox na OpenStreetMap). Ili kuchora ramani, kivinjari chako huomba picha za ramani kutoka kwao, kwa hiyo hupokea eneo la ramani unayotazama na anwani yako ya IP. Hawapokei taarifa za akaunti yako ya Soko',
               'Vyombo vya sheria, inapohitajika na sheria ya Tanzania',
-              'Watumiaji wengine, tu pale inapohitajika ili soko lifanye kazi (kwa mfano, Muuzaji huona jina la mteja aliyeagiza kwake)',
-            ],
-          },
-        ],
-      },
-      {
-        h: '5. Malipo',
-        blocks: [
-          {
-            p: 'Soko haichakati malipo ya oda. Wanunuzi na Wauzaji hukubaliana malipo na usafirishaji wao wenyewe. Kwa matangazo ya kulipia na matangazo ya kampuni, malipo hupangwa moja kwa moja nasi (kwa mfano kwa pesa za simu), na tunatunza rekodi ya tangazo hilo, si PIN yako ya pesa za simu wala taarifa za akaunti yako.',
-          },
-        ],
-      },
-      {
-        h: '6. Uhifadhi wa Data Nje ya Nchi',
-        blocks: [
-          {
-            p: 'Baadhi ya watoa huduma wetu wa hifadhi na hifadhidata huhifadhi data kwenye seva zilizo nje ya Tanzania. Hili linapotokea, tunachukua hatua stahiki kulinda taarifa zako kulingana na masharti ya PDPA kuhusu uhamishaji wa data nje ya nchi.',
-          },
-        ],
-      },
-      {
-        h: '7. Usalama wa Data',
-        blocks: [
-          {
-            p: 'Tunatumia hatua za viwango vya sekta (kama usimbaji wa nenosiri) kulinda taarifa zako dhidi ya ufikiaji usioidhinishwa, kubadilishwa, kufichuliwa au kuharibiwa. Hakuna huduma ya mtandaoni inayoweza kuhakikisha usalama kamili.',
-          },
-        ],
-      },
-      {
-        h: '8. Muda wa Kuhifadhi Data',
-        blocks: [
-          {
-            p: 'Tunahifadhi taarifa zako maadamu akaunti yako iko hai, au inavyohitajika kutoa huduma zetu, kutimiza wajibu wetu wa kisheria, na kutatua migogoro.',
-          },
-        ],
-      },
-      {
-        h: '9. Haki Zako',
-        blocks: [
-          { p: 'Chini ya PDPA, una haki ya:' },
-          {
-            ul: [
-              'Kupata, kusahihisha, au kuomba kufutwa kwa taarifa zako binafsi, ikiwemo tangazo la kampuni ulilowasilisha',
-              'Kuondoa ridhaa (kwa mfano, kwa kuondoa ruhusa ya eneo kwenye mipangilio ya kifaa chako, au kwa kufuta akaunti yako)',
-              'Kuomba nakala ya data yako',
-              'Kuwasilisha malalamiko kwa Tume ya Ulinzi wa Taarifa Binafsi (PDPC) ya Tanzania ikiwa unaamini data yako imeshughulikiwa vibaya',
-            ],
-          },
-        ],
-      },
-      {
-        h: '10. Faragha ya Watoto',
-        blocks: [
-          {
-            p: 'Soko imekusudiwa watumiaji wenye umri wa miaka 18 na zaidi. Hatukusanyi kwa makusudi taarifa binafsi kutoka kwa mtu yeyote aliye chini ya miaka 18. Ikiwa unaamini mtoto ametupatia taarifa binafsi, tafadhali wasiliana nasi ili tuziondoe.',
-          },
-        ],
-      },
-      {
-        h: '11. Mabadiliko ya Sera Hii',
-        blocks: [
-          {
-            p: 'Tunaweza kusasisha Sera hii ya Faragha mara kwa mara. Tutaweka toleo lililosasishwa hapa likiwa na tarehe mpya ya "Imesasishwa mwisho".',
-          },
-        ],
-      },
-    ] as Section[],
-    contactTitle: '12. Wasiliana Nasi',
-    contactIntro:
-      'Ikiwa una maswali yoyote kuhusu Sera hii ya Faragha au unataka kutumia haki zako, tafadhali wasiliana nasi:',
-    name: 'Jina:',
-    email: 'Barua pepe:',
-    location: 'Mahali:',
-    locationValue: 'Tanzania',
-    sendMessage: '📧 Tutumie ujumbe →',
-    back: '← Rudi Mwanzo',
-  },
-};
-
-export default function PrivacyContent() {
-  const { lang } = useTranslation();
-  const x = TEXT[lang];
-
-  return (
-    <div className="max-w-4xl mx-auto px-4 py-12">
-      <h1 className="text-3xl font-bold text-night mb-6">{x.title}</h1>
-      <p className="text-night/60 text-sm mb-8">{x.updated}</p>
-
-      <div className="prose prose-night max-w-none">
-        <p className="text-night/80">{inline(x.intro)}</p>
-
-        {x.sections.map((s) => (
-          <div key={s.h}>
-            <h2 className="text-xl font-semibold text-night mt-6 mb-3">{s.h}</h2>
-            {s.blocks.map((b, i) =>
-              'p' in b ? (
-                <p key={i} className={i > 0 ? 'text-night/80 mt-3' : 'text-night/80'}>
-                  {inline(b.p)}
-                </p>
-              ) : (
-                <ul key={i} className="list-disc pl-6 text-night/80">
-                  {b.ul.map((li, j) => (
-                    <li key={j}>{inline(li)}</li>
-                  ))}
-                </ul>
-              )
-            )}
-          </div>
-        ))}
-
-        <h2 className="text-xl font-semibold text-night mt-6 mb-3">{x.contactTitle}</h2>
-        <p className="text-night/80">{x.contactIntro}</p>
-        <div className="bg-night/5 rounded-card p-4 mt-3 space-y-1 text-night/80">
-          <p><strong>{x.name}</strong> Soko Marketplace</p>
-          <p>
-            <strong>{x.email}</strong>{' '}
-            <a href="mailto:support@sokotz.com" className="text-market-500 hover:underline">
-              support@sokotz.com
-            </a>
-          </p>
-          <p><strong>{x.location}</strong> {x.locationValue}</p>
-          <p className="mt-2">
-            <Link href="/contact" className="text-market-500 hover:underline font-semibold">
-              {x.sendMessage}
-            </Link>
-          </p>
-        </div>
-
-        <div className="mt-8 pt-6 border-t border-night/10">
-          <Link href="/" className="text-market-500 hover:text-market-600 transition">
-            {x.back}
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
+              'Watumiaji

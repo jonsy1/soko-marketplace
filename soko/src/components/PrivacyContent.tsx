@@ -232,4 +232,144 @@ const TEXT = {
               'Google, kwa uthibitisho wa Google Sign-In',
               'Watoa huduma za ramani (Mapbox na OpenStreetMap). Ili kuchora ramani, kivinjari chako huomba picha za ramani kutoka kwao, kwa hiyo hupokea eneo la ramani unayotazama na anwani yako ya IP. Hawapokei taarifa za akaunti yako ya Soko',
               'Vyombo vya sheria, inapohitajika na sheria ya Tanzania',
-              'Watumiaji
+              'Watumiaji wengine, tu pale inapohitajika ili soko lifanye kazi (kwa mfano, Muuzaji huona jina na namba ya simu ya mteja aliyeagiza kwake)',
+              'Affiliate huona kiasi, tarehe na hali ya kamisheni zake, si taarifa za mnunuzi',
+            ],
+          },
+        ],
+      },
+      {
+        h: '5. Malipo',
+        blocks: [
+          {
+            p: 'Soko haichakati malipo ya oda. Wanunuzi na Wauzaji hukubaliana malipo na usafirishaji wao wenyewe. Wauzaji hutulipa moja kwa moja (kwa mfano kwa pesa za simu) kwa matangazo, matangazo ya kampuni na kuongeza salio, nasi tunawalipa affiliate kwa pesa za simu. Tunatunza rekodi za viasi na kumbukumbu hizo. Hatuombi kamwe PIN yako ya pesa za simu.',
+          },
+        ],
+      },
+      {
+        h: '6. Uhifadhi wa Data Nje ya Nchi',
+        blocks: [
+          {
+            p: 'Baadhi ya watoa huduma wetu wa hifadhi na hifadhidata huhifadhi data kwenye seva zilizo nje ya Tanzania. Hili linapotokea, tunachukua hatua stahiki kulinda taarifa zako kulingana na masharti ya PDPA kuhusu uhamishaji wa data nje ya nchi.',
+          },
+        ],
+      },
+      {
+        h: '7. Usalama wa Data',
+        blocks: [
+          {
+            p: 'Tunatumia hatua za viwango vya sekta (kama usimbaji wa nenosiri) kulinda taarifa zako dhidi ya ufikiaji usioidhinishwa, kubadilishwa, kufichuliwa au kuharibiwa. Hakuna huduma ya mtandaoni inayoweza kuhakikisha usalama kamili.',
+          },
+        ],
+      },
+      {
+        h: '8. Kuhifadhi Data na Kufuta Akaunti',
+        blocks: [
+          {
+            p: 'Tunahifadhi taarifa zako maadamu akaunti yako iko hai, au inavyohitajika kutoa huduma zetu, kutimiza wajibu wetu wa kisheria, na kutatua migogoro.',
+          },
+          {
+            p: 'Unaweza kutuomba tufute akaunti yako kwenye ukurasa wa **Futa akaunti yako** (sokotz.com/delete-account) au kupitia ukurasa wetu wa mawasiliano. Tunashughulikia maombi ndani ya siku 30. Oda zilizo wazi, salio na kamisheni vinamalizwa kwanza, na baadhi ya rekodi za oda na malipo zinaweza kuhifadhiwa pale zinapohitajika.',
+          },
+        ],
+      },
+      {
+        h: '9. Haki Zako',
+        blocks: [
+          { p: 'Chini ya PDPA, una haki ya:' },
+          {
+            ul: [
+              'Kupata, kusahihisha, au kuomba kufutwa kwa taarifa zako binafsi, ikiwemo tangazo la kampuni ulilowasilisha',
+              'Kuondoa ridhaa (kwa mfano, kwa kuondoa ruhusa ya eneo kwenye mipangilio ya kifaa chako, au kwa kutuomba tufute akaunti yako)',
+              'Kuomba nakala ya data yako',
+              'Kuwasilisha malalamiko kwa Tume ya Ulinzi wa Taarifa Binafsi (PDPC) ya Tanzania ikiwa unaamini data yako imeshughulikiwa vibaya',
+            ],
+          },
+        ],
+      },
+      {
+        h: '10. Faragha ya Watoto',
+        blocks: [
+          {
+            p: 'Soko imekusudiwa watumiaji wenye umri wa miaka 18 na zaidi. Hatukusanyi kwa makusudi taarifa binafsi kutoka kwa mtu yeyote aliye chini ya miaka 18. Ikiwa unaamini mtoto ametupatia taarifa binafsi, tafadhali wasiliana nasi ili tuziondoe.',
+          },
+        ],
+      },
+      {
+        h: '11. Mabadiliko ya Sera Hii',
+        blocks: [
+          {
+            p: 'Tunaweza kusasisha Sera hii ya Faragha mara kwa mara. Tutaweka toleo lililosasishwa hapa likiwa na tarehe mpya ya "Imesasishwa mwisho".',
+          },
+        ],
+      },
+    ] as Section[],
+    contactTitle: '12. Wasiliana Nasi',
+    contactIntro:
+      'Ikiwa una maswali yoyote kuhusu Sera hii ya Faragha au unataka kutumia haki zako, tafadhali wasiliana nasi:',
+    name: 'Jina:',
+    location: 'Mahali:',
+    locationValue: 'Tanzania',
+    sendMessage: '📧 Tutumie ujumbe →',
+    deleteLink: 'Futa akaunti yako',
+    back: '← Rudi Mwanzo',
+  },
+};
+
+export default function PrivacyContent() {
+  const { lang } = useTranslation();
+  const x = TEXT[lang];
+
+  return (
+    <div className="max-w-4xl mx-auto px-4 py-12">
+      <h1 className="text-3xl font-bold text-night mb-6">{x.title}</h1>
+      <p className="text-night/60 text-sm mb-8">{x.updated}</p>
+
+      <div className="prose prose-night max-w-none">
+        <p className="text-night/80">{inline(x.intro)}</p>
+
+        {x.sections.map((s) => (
+          <div key={s.h}>
+            <h2 className="text-xl font-semibold text-night mt-6 mb-3">{s.h}</h2>
+            {s.blocks.map((b, i) =>
+              'p' in b ? (
+                <p key={i} className={i > 0 ? 'text-night/80 mt-3' : 'text-night/80'}>
+                  {inline(b.p)}
+                </p>
+              ) : (
+                <ul key={i} className="list-disc pl-6 text-night/80">
+                  {b.ul.map((li, j) => (
+                    <li key={j}>{inline(li)}</li>
+                  ))}
+                </ul>
+              )
+            )}
+          </div>
+        ))}
+
+        <h2 className="text-xl font-semibold text-night mt-6 mb-3">{x.contactTitle}</h2>
+        <p className="text-night/80">{x.contactIntro}</p>
+        <div className="bg-night/5 rounded-card p-4 mt-3 space-y-1 text-night/80">
+          <p><strong>{x.name}</strong> Soko Marketplace</p>
+          <p><strong>{x.location}</strong> {x.locationValue}</p>
+          <p className="mt-2">
+            <Link href="/contact" className="text-market-500 hover:underline font-semibold">
+              {x.sendMessage}
+            </Link>
+          </p>
+          <p>
+            <Link href="/delete-account" className="text-market-500 hover:underline">
+              {x.deleteLink}
+            </Link>
+          </p>
+        </div>
+
+        <div className="mt-8 pt-6 border-t border-night/10">
+          <Link href="/" className="text-market-500 hover:text-market-600 transition">
+            {x.back}
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}

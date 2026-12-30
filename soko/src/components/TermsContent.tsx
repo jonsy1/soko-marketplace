@@ -16,7 +16,7 @@ function inline(text: string) {
 const TEXT = {
   en: {
     title: 'Terms of Service',
-    updated: 'Last updated: October 2026',
+    updated: 'Last updated: December 2026',
     intro:
       'Welcome to **Soko Marketplace** ("Soko", "we", "us"). By creating an account or using our platform, you agree to be bound by these Terms of Service. If you do not agree, please do not use Soko.',
     sections: [
@@ -89,7 +89,33 @@ const TEXT = {
         ],
       },
       {
-        h: '7. Reviews and User Content',
+        h: '7. Affiliate Programme',
+        blocks: [
+          {
+            ul: [
+              'Any signed-in user aged 18 or above may join, get a code and link, and share Soko products.',
+              'A commission applies only to products where the Seller has set one (3 to 10 percent), when an order placed with the affiliate code is delivered. The affiliate receives 70 percent of the commission and Soko keeps 30 percent.',
+              'A commission waits at least 7 days and becomes available only once the Seller wallet has enough balance. Cancelled orders earn nothing. No commission is paid on your own purchases or your own shop.',
+              'Affiliates may request a payout when the available amount reaches TZS 10,000, with one waiting request at a time. Soko pays by mobile money. You are responsible for giving the correct number.',
+              'Do not use spam, false claims, fake orders or self-referrals. Soko may block an affiliate and withhold commissions obtained by breaking these Terms.',
+            ],
+          },
+        ],
+      },
+      {
+        h: '8. Seller Wallet and Affiliate Commissions',
+        blocks: [
+          {
+            ul: [
+              'By setting a commission on a product, the Seller agrees that the full commission on qualifying delivered orders is charged to the shop wallet.',
+              'Sellers add money to the wallet by paying Soko by mobile money. If the balance is too low, the commission stays pending and is charged later.',
+              'A Seller may change or remove the commission on a product at any time. This does not cancel commissions already recorded.',
+            ],
+          },
+        ],
+      },
+      {
+        h: '9. Reviews and User Content',
         blocks: [
           {
             p: 'Ratings and reviews reflect the personal opinion of the customer who wrote them, not the views of Soko. We do not verify the accuracy of reviews. We may remove any content that violates these Terms, is abusive, or is reported as false, but we are not obligated to monitor all content and are not liable for user-submitted content.',
@@ -97,7 +123,7 @@ const TEXT = {
         ],
       },
       {
-        h: '8. Prohibited Activities',
+        h: '10. Prohibited Activities',
         blocks: [
           {
             ul: [
@@ -111,7 +137,7 @@ const TEXT = {
         ],
       },
       {
-        h: '9. Location Services',
+        h: '11. Location Services',
         blocks: [
           {
             p: "Some features (such as showing nearby shops or distance to a seller) ask for your device's location. Sharing your location is optional; if you decline, those specific features may not work, but you can still use the rest of Soko normally.",
@@ -119,7 +145,7 @@ const TEXT = {
         ],
       },
       {
-        h: '10. Emails and Notifications',
+        h: '12. Emails and Notifications',
         blocks: [
           {
             p: 'Soko sends emails about your orders, and about price drops on products in your wishlist. We may also email Sellers about their shop, products, or promotions, and email you about the status of a company listing you submitted. Push notifications are sent only if you have enabled them in your browser or device.',
@@ -127,7 +153,7 @@ const TEXT = {
         ],
       },
       {
-        h: '11. Third-Party Services',
+        h: '13. Third-Party Services',
         blocks: [
           {
             p: 'Soko uses third-party services to operate, including Google Sign-In (for login), OpenStreetMap and Mapbox (for maps), Vercel (hosting and image storage), Neon (database), Resend (sending emails), and WhatsApp (for optional seller and company contact). These services are governed by their own terms and privacy policies, which we encourage you to review.',
@@ -135,7 +161,7 @@ const TEXT = {
         ],
       },
       {
-        h: '12. Intellectual Property',
+        h: '14. Intellectual Property',
         blocks: [
           {
             p: "Soko's branding, design, and platform code are protected by copyright and other intellectual property laws. Sellers and companies retain ownership of the product photos, banners and descriptions they upload but grant Soko a license to display them on the platform, including in promotional images generated for their products.",
@@ -143,7 +169,7 @@ const TEXT = {
         ],
       },
       {
-        h: '13. Disclaimer of Warranties',
+        h: '15. Disclaimer of Warranties',
         blocks: [
           {
             p: 'Soko is provided "as is" and "as available," without warranties of any kind. We do not guarantee that the platform will be uninterrupted, error-free, or that any product or service listed will meet your expectations. Soko does not inspect, endorse, or guarantee the quality, safety, or legality of any product listed by Sellers or any service advertised by companies.',
@@ -151,7 +177,7 @@ const TEXT = {
         ],
       },
       {
-        h: '14. Limitation of Liability',
+        h: '16. Limitation of Liability',
         blocks: [
           {
             p: 'To the maximum extent permitted by law, Soko and its owner(s) shall not be liable for any indirect, incidental, or consequential damages, or for any dispute, loss, or damage arising from: (a) transactions between Buyers and Sellers, or between customers and listed companies, (b) the quality, safety, or delivery of any product or service, (c) content posted by users (including reviews and company listings), or (d) unavailability or interruption of the platform. Soko facilitates discovery and communication but is not a party to, and assumes no responsibility for, the underlying transaction.',
@@ -159,7 +185,7 @@ const TEXT = {
         ],
       },
       {
-        h: '15. Indemnification',
+        h: '17. Indemnification',
         blocks: [
           {
             p: 'You agree to indemnify and hold Soko harmless from any claim or demand arising out of your use of the platform, your violation of these Terms, or your violation of any law or the rights of a third party.',
@@ -167,15 +193,15 @@ const TEXT = {
         ],
       },
       {
-        h: '16. Termination',
+        h: '18. Termination',
         blocks: [
           {
-            p: 'We reserve the right to suspend or terminate your account for violations of these Terms or for any other reason at our discretion.',
+            p: 'We reserve the right to suspend or terminate your account for violations of these Terms or for any other reason at our discretion. You may ask us to delete your account at sokotz.com/delete-account.',
           },
         ],
       },
       {
-        h: '17. Governing Law',
+        h: '19. Governing Law',
         blocks: [
           {
             p: 'These Terms are governed by the laws of the United Republic of Tanzania. Any dispute arising from these Terms or your use of Soko shall be subject to the jurisdiction of the courts of Tanzania.',
@@ -183,7 +209,7 @@ const TEXT = {
         ],
       },
       {
-        h: '18. Changes to These Terms',
+        h: '20. Changes to These Terms',
         blocks: [
           {
             p: 'We may update these Terms from time to time. We will post the updated version here with a new "Last updated" date. Continued use of Soko after changes means you accept the updated Terms.',
@@ -191,10 +217,9 @@ const TEXT = {
         ],
       },
     ] as Section[],
-    contactTitle: '19. Contact Us',
+    contactTitle: '21. Contact Us',
     contactIntro: 'If you have questions about these Terms of Service, please contact us:',
     name: 'Name:',
-    email: 'Email:',
     location: 'Location:',
     locationValue: 'Tanzania',
     sendMessage: '📧 Send us a message →',
@@ -202,7 +227,7 @@ const TEXT = {
   },
   sw: {
     title: 'Masharti ya Huduma',
-    updated: 'Imesasishwa mwisho: Oktoba 2026',
+    updated: 'Imesasishwa mwisho: Desemba 2026',
     intro:
       'Karibu **Soko Marketplace** ("Soko", "sisi", "yetu"). Kwa kufungua akaunti au kutumia jukwaa letu, unakubali kufungwa na Masharti haya ya Huduma. Usipokubali, tafadhali usitumie Soko.',
     sections: [
@@ -275,7 +300,33 @@ const TEXT = {
         ],
       },
       {
-        h: '7. Maoni na Maudhui ya Watumiaji',
+        h: '7. Mpango wa Affiliate',
+        blocks: [
+          {
+            ul: [
+              'Mtumiaji yeyote aliyeingia mwenye miaka 18 au zaidi anaweza kujiunga, kupata kodi na kiungo, na kushiriki bidhaa za Soko.',
+              'Kamisheni inahusu tu bidhaa ambazo Muuzaji ameziwekea kamisheni (asilimia 3 hadi 10), pale oda iliyowekwa kwa kodi ya affiliate inapowasilishwa. Affiliate anapata asilimia 70 ya kamisheni na Soko inabaki na asilimia 30.',
+              'Kamisheni inasubiri angalau siku 7 na inakuwa tayari tu pale salio la Muuzaji linapotosha. Oda zilizoghairiwa hazina kamisheni. Hakuna kamisheni kwa manunuzi yako mwenyewe au duka lako mwenyewe.',
+              'Affiliate anaweza kuomba malipo kiasi kilicho tayari kikifika TZS 10,000, ombi moja linalosubiri kwa wakati mmoja. Soko inalipa kwa pesa za simu. Unawajibika kutoa namba sahihi.',
+              'Usitumie ujumbe taka (spam), madai ya uongo, oda bandia au kujielekeza mwenyewe. Soko inaweza kumzuia affiliate na kuzuia kamisheni zilizopatikana kwa kukiuka Masharti haya.',
+            ],
+          },
+        ],
+      },
+      {
+        h: '8. Salio la Muuzaji na Kamisheni',
+        blocks: [
+          {
+            ul: [
+              'Kwa kuweka kamisheni kwenye bidhaa, Muuzaji anakubali kwamba kamisheni yote ya oda zinazostahili zilizowasilishwa itakatwa kwenye salio la duka.',
+              'Wauzaji wanaongeza salio kwa kuilipa Soko kwa pesa za simu. Salio likiwa halitoshi, kamisheni inabaki inasubiri na itakatwa baadaye.',
+              'Muuzaji anaweza kubadilisha au kuondoa kamisheni ya bidhaa wakati wowote. Hii haifuti kamisheni ambazo tayari zimerekodiwa.',
+            ],
+          },
+        ],
+      },
+      {
+        h: '9. Maoni na Maudhui ya Watumiaji',
         blocks: [
           {
             p: 'Ukadiriaji na maoni yanaakisi maoni binafsi ya mteja aliyeyaandika, si msimamo wa Soko. Hatuhakiki usahihi wa maoni. Tunaweza kuondoa maudhui yoyote yanayokiuka Masharti haya, yenye matusi, au yaliyoripotiwa kuwa ya uongo, lakini hatulazimiki kufuatilia maudhui yote na hatuwajibiki kwa maudhui yaliyowasilishwa na watumiaji.',
@@ -283,7 +334,7 @@ const TEXT = {
         ],
       },
       {
-        h: '8. Shughuli Zilizokatazwa',
+        h: '10. Shughuli Zilizokatazwa',
         blocks: [
           {
             ul: [
@@ -297,7 +348,7 @@ const TEXT = {
         ],
       },
       {
-        h: '9. Huduma za Eneo',
+        h: '11. Huduma za Eneo',
         blocks: [
           {
             p: 'Baadhi ya vipengele (kama kuonyesha maduka ya karibu au umbali hadi kwa muuzaji) huomba eneo la kifaa chako. Kushiriki eneo lako ni hiari; ukikataa, vipengele hivyo huenda visifanye kazi, lakini bado unaweza kutumia sehemu nyingine za Soko kama kawaida.',
@@ -305,7 +356,7 @@ const TEXT = {
         ],
       },
       {
-        h: '10. Barua Pepe na Arifa',
+        h: '12. Barua Pepe na Arifa',
         blocks: [
           {
             p: 'Soko hutuma barua pepe kuhusu oda zako, na kuhusu kushuka kwa bei za bidhaa zilizo kwenye orodha yako ya matamanio. Tunaweza pia kuwatumia Wauzaji barua pepe kuhusu duka lao, bidhaa au matangazo, na kukutumia barua pepe kuhusu hali ya tangazo la kampuni uliloliwasilisha. Arifa za simu (push) hutumwa tu ikiwa umeziwezesha kwenye kivinjari au kifaa chako.',
@@ -313,7 +364,7 @@ const TEXT = {
         ],
       },
       {
-        h: '11. Huduma za Watu Wengine',
+        h: '13. Huduma za Watu Wengine',
         blocks: [
           {
             p: 'Soko hutumia huduma za watu wengine kufanya kazi, ikiwemo Google Sign-In (kuingia), OpenStreetMap na Mapbox (ramani), Vercel (hifadhi ya tovuti na picha), Neon (hifadhidata), Resend (kutuma barua pepe), na WhatsApp (kwa mawasiliano ya hiari na muuzaji na kampuni). Huduma hizi zinasimamiwa na masharti na sera zao za faragha, ambazo tunakuhimiza kuzipitia.',
@@ -321,7 +372,7 @@ const TEXT = {
         ],
       },
       {
-        h: '12. Haki Miliki',
+        h: '14. Haki Miliki',
         blocks: [
           {
             p: 'Chapa, muundo na msimbo wa jukwaa la Soko vinalindwa na hakimiliki na sheria nyingine za haki miliki. Wauzaji na kampuni wanabaki wamiliki wa picha za bidhaa, mabango na maelezo wanayopakia, lakini wanaipa Soko leseni ya kuyaonyesha kwenye jukwaa, ikiwemo kwenye picha za matangazo zinazotengenezwa kwa ajili ya bidhaa zao.',
@@ -329,7 +380,7 @@ const TEXT = {
         ],
       },
       {
-        h: '13. Kukanusha Dhamana',
+        h: '15. Kukanusha Dhamana',
         blocks: [
           {
             p: 'Soko hutolewa "kama ilivyo" na "kama inavyopatikana", bila dhamana ya aina yoyote. Hatuhakikishi kuwa jukwaa halitakatika, halina hitilafu, wala kwamba bidhaa au huduma yoyote iliyoorodheshwa itakidhi matarajio yako. Soko haikagui, haiidhinishi wala kudhamini ubora, usalama au uhalali wa bidhaa yoyote iliyoorodheshwa na Wauzaji au huduma yoyote iliyotangazwa na kampuni.',
@@ -337,7 +388,7 @@ const TEXT = {
         ],
       },
       {
-        h: '14. Kikomo cha Uwajibikaji',
+        h: '16. Kikomo cha Uwajibikaji',
         blocks: [
           {
             p: 'Kwa kiwango cha juu kinachoruhusiwa na sheria, Soko na mmiliki (au wamiliki) wake hawatawajibika kwa hasara zisizo za moja kwa moja, za bahati mbaya au za matokeo, wala kwa mgogoro, hasara au uharibifu wowote unaotokana na: (a) miamala kati ya Wanunuzi na Wauzaji, au kati ya wateja na kampuni zilizoorodheshwa, (b) ubora, usalama au uwasilishaji wa bidhaa au huduma yoyote, (c) maudhui yaliyowekwa na watumiaji (ikiwemo maoni na matangazo ya kampuni), au (d) kutopatikana au kukatika kwa jukwaa. Soko hurahisisha kugundua na mawasiliano, lakini si upande katika muamala wenyewe na haichukui jukumu lolote kuuhusu.',
@@ -345,7 +396,7 @@ const TEXT = {
         ],
       },
       {
-        h: '15. Fidia',
+        h: '17. Fidia',
         blocks: [
           {
             p: 'Unakubali kuifidia Soko na kuilinda dhidi ya madai au mahitaji yoyote yanayotokana na matumizi yako ya jukwaa, kukiuka kwako Masharti haya, au kukiuka kwako sheria yoyote au haki za mtu mwingine.',
@@ -353,15 +404,15 @@ const TEXT = {
         ],
       },
       {
-        h: '16. Kusitisha Akaunti',
+        h: '18. Kusitisha Akaunti',
         blocks: [
           {
-            p: 'Tunahifadhi haki ya kusimamisha au kufunga akaunti yako kwa kukiuka Masharti haya au kwa sababu nyingine yoyote kwa hiari yetu.',
+            p: 'Tunahifadhi haki ya kusimamisha au kufunga akaunti yako kwa kukiuka Masharti haya au kwa sababu nyingine yoyote kwa hiari yetu. Unaweza kutuomba tufute akaunti yako kwenye sokotz.com/delete-account.',
           },
         ],
       },
       {
-        h: '17. Sheria Inayotawala',
+        h: '19. Sheria Inayotawala',
         blocks: [
           {
             p: 'Masharti haya yanatawaliwa na sheria za Jamhuri ya Muungano wa Tanzania. Mgogoro wowote unaotokana na Masharti haya au matumizi yako ya Soko utakuwa chini ya mamlaka ya mahakama za Tanzania.',
@@ -369,7 +420,7 @@ const TEXT = {
         ],
       },
       {
-        h: '18. Mabadiliko ya Masharti Haya',
+        h: '20. Mabadiliko ya Masharti Haya',
         blocks: [
           {
             p: 'Tunaweza kusasisha Masharti haya mara kwa mara. Tutaweka toleo lililosasishwa hapa likiwa na tarehe mpya ya "Imesasishwa mwisho". Kuendelea kutumia Soko baada ya mabadiliko kunamaanisha unakubali Masharti yaliyosasishwa.',
@@ -377,10 +428,9 @@ const TEXT = {
         ],
       },
     ] as Section[],
-    contactTitle: '19. Wasiliana Nasi',
+    contactTitle: '21. Wasiliana Nasi',
     contactIntro: 'Ikiwa una maswali kuhusu Masharti haya ya Huduma, tafadhali wasiliana nasi:',
     name: 'Jina:',
-    email: 'Barua pepe:',
     location: 'Mahali:',
     locationValue: 'Tanzania',
     sendMessage: '📧 Tutumie ujumbe →',
@@ -423,12 +473,6 @@ export default function TermsContent() {
         <p className="text-night/80">{x.contactIntro}</p>
         <div className="bg-night/5 rounded-card p-4 mt-3 space-y-1 text-night/80">
           <p><strong>{x.name}</strong> Soko Marketplace</p>
-          <p>
-            <strong>{x.email}</strong>{' '}
-            <a href="mailto:support@sokotz.com" className="text-market-500 hover:underline">
-              support@sokotz.com
-            </a>
-          </p>
           <p><strong>{x.location}</strong> {x.locationValue}</p>
           <p className="mt-2">
             <Link href="/contact" className="text-market-500 hover:underline font-semibold">
